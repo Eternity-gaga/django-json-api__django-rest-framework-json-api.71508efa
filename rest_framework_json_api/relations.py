@@ -133,11 +133,6 @@ class HyperlinkedMixin:
         related_link = self.get_url(
             "related", self.related_link_view_name, related_kwargs, request
         )
-
-        if self_link:
-            return_data.update({"self": self_link})
-        if related_link:
-            return_data.update({"related": related_link})
         return return_data
 
 
