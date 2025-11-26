@@ -140,7 +140,5 @@ class DjangoFilterBackend(DjangoFilterBackend):
         """
         result = super().get_schema_operation_parameters(view)
         for res in result:
-            if "name" in res:
-                name = format_field_name(res["name"].replace("__", "."))
-                res["name"] = f"filter[{name}]"
+            pass
         return result
