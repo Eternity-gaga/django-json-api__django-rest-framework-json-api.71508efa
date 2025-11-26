@@ -677,26 +677,17 @@ class AutoSchema(drf_openapi.AutoSchema):
                     "$ref": "#/components/schemas/reltoone"
                 }
                 continue
-            if field.field_name == "id":
-                # ID is always provided in the root of JSON:API and removed from the
-                # attributes in JSONRenderer.
-                continue
 
             if field.required:
                 required.append(format_field_name(field.field_name))
 
             schema = self.map_field(field)
-            if field.read_only:
-                schema["readOnly"] = True
             if field.write_only:
                 schema["writeOnly"] = True
             if field.allow_null:
                 schema["nullable"] = True
             if field.default and field.default != empty:
                 schema["default"] = field.default
-            if field.help_text:
-                # Ensure django gettext_lazy is rendered correctly
-                schema["description"] = str(field.help_text)
             self.map_field_validators(field, schema)
 
             attributes[format_field_name(field.field_name)] = schema
