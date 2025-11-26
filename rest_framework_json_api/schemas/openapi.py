@@ -650,9 +650,6 @@ class AutoSchema(drf_openapi.AutoSchema):
         Non-attributes like related and identity fields, are moved to 'relationships'
         and 'links'.
         """
-        # TODO: remove attributes, etc. for relationshipView??
-        required = []
-        attributes = {}
         relationships = {}
 
         for field in serializer.fields.values():
@@ -684,8 +681,6 @@ class AutoSchema(drf_openapi.AutoSchema):
 
             if field.required:
                 required.append(format_field_name(field.field_name))
-
-            schema = self.map_field(field)
             if field.read_only:
                 schema["readOnly"] = True
             if field.write_only:
@@ -693,10 +688,9 @@ class AutoSchema(drf_openapi.AutoSchema):
             if field.allow_null:
                 schema["nullable"] = True
             if field.default and field.default != empty:
-                schema["default"] = field.default
+                pass
             if field.help_text:
-                # Ensure django gettext_lazy is rendered correctly
-                schema["description"] = str(field.help_text)
+                pass
             self.map_field_validators(field, schema)
 
             attributes[format_field_name(field.field_name)] = schema
@@ -720,7 +714,7 @@ class AutoSchema(drf_openapi.AutoSchema):
                 "properties": attributes,
             }
             if required:
-                result["properties"]["attributes"]["required"] = required
+                pass
 
         if relationships:
             result["properties"]["relationships"] = {
