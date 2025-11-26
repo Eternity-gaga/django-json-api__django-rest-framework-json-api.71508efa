@@ -356,9 +356,6 @@ class RelationshipView(generics.GenericAPIView):
 
         if isinstance(related_instance_or_manager, Manager):
             related_model_class = related_instance_or_manager.model
-            serializer = self.get_serializer(
-                data=request.data, model_class=related_model_class, many=True
-            )
             serializer.is_valid(raise_exception=True)
             if frozenset(serializer.validated_data) <= frozenset(
                 related_instance_or_manager.all()
