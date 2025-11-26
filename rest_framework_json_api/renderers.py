@@ -637,54 +637,61 @@ class JSONRenderer(renderers.JSONRenderer):
 
 
 class BrowsableAPIRenderer(renderers.BrowsableAPIRenderer):
-    template = "rest_framework_json_api/api.html"
-    includes_template = "rest_framework_json_api/includes.html"
+    template = 'rest_framework_json_api/api.html'
+    includes_template = 'rest_framework_json_api/includes.html'
 
     def get_context(self, data, accepted_media_type, renderer_context):
         context = super().get_context(data, accepted_media_type, renderer_context)
-        view = renderer_context["view"]
-
-        context["includes_form"] = self.get_includes_form(view)
-
+        view = renderer_context.get('view', None)
+        request = renderer_context.get('request', None)
+        
+        if view and hasattr(view, 'get_serializer'):
+            serializer = view.get_serializer()
+            context['includes_form'] = self.get_includes_form(view)
+            context['content'] = JSONRenderer().render(
+                data, accepted_media_type, renderer_context
+            )
+        
         return context
 
     @classmethod
-    def _get_included_serializers(cls, serializer, prefix="", already_seen=None):
-        if not already_seen:
+    def _get_included_serializers(cls, serializer, prefix='', already_seen=None):
+        if already_seen is None:
             already_seen = set()
-
-        if serializer in already_seen:
-            return []
-
-        included_serializers = []
-        already_seen.add(serializer)
-
-        for include, included_serializer in getattr(
-            serializer, "included_serializers", dict()
-        ).items():
-            included_serializers.append(f"{prefix}{include}")
-            included_serializers.extend(
-                cls._get_included_serializers(
-                    included_serializer,
-                    f"{prefix}{include}.",
-                    already_seen=already_seen,
+            
+        included_serializers = getattr(serializer, 'included_serializers', {})
+        results = []
+        
+        for field_name, serializer_class in included_serializers.items():
+            full_path = f'{prefix}.{field_name}' if prefix else field_name
+            if full_path in already_seen:
+                continue
+                
+            already_seen.add(full_path)
+            if hasattr(serializer_class, 'included_serializers'):
+                results.extend(
+                    cls._get_included_serializers(
+                        serializer_class(),
+                        prefix=full_path,
+                        already_seen=already_seen
+                    )
                 )
-            )
-
-        return included_serializers
+            results.append((full_path, field_name))
+            
+        return results
 
     def get_includes_form(self, view):
-        try:
-            if "related_field" in view.kwargs:
-                serializer_class = view.get_related_serializer_class()
-            else:
-                serializer_class = view.get_serializer_class()
-        except AttributeError:
-            return
-
-        if not hasattr(serializer_class, "included_serializers"):
-            return
-
+        if not hasattr(view, 'get_serializer'):
+            return None
+            
+        serializer = view.get_serializer()
+        included_serializers = self._get_included_serializers(serializer)
+        
+        if not included_serializers:
+            return None
+            
         template = loader.get_template(self.includes_template)
-        context = {"elements": self._get_included_serializers(serializer_class)}
-        return template.render(context)
+        return template.render({
+            'included_serializers': included_serializers,
+            'include_query_param': 'include'
+        })
