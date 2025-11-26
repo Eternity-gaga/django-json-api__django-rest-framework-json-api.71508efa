@@ -42,20 +42,15 @@ class JSONParser(parsers.JSONParser):
 
     @staticmethod
     def parse_relationships(data):
+        """TODO: Implement this function"""
         relationships = data.get("relationships") or dict()
-        relationships = undo_format_field_names(relationships)
-
-        # Parse the relationships
-        parsed_relationships = dict()
-        for field_name, field_data in relationships.items():
-            field_data = field_data.get("data")
-            if isinstance(field_data, dict) or field_data is None:
-                parsed_relationships[field_name] = field_data
-            elif isinstance(field_data, list):
-                parsed_relationships[field_name] = list(
-                    relation for relation in field_data
-                )
-        return parsed_relationships
+        parsed_relationships = {}
+    
+        for field_name, relationship in relationships.items():
+            if "data" in relationship:
+                parsed_relationships[field_name] = relationship["data"]
+    
+        return undo_format_field_names(parsed_relationships)
 
     @staticmethod
     def parse_metadata(result):
