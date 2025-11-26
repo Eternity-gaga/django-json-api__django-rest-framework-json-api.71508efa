@@ -408,10 +408,10 @@ class SerializerMethodResourceRelatedField(
     @classmethod
     def many_init(cls, *args, **kwargs):
         list_kwargs = {"child_relation": cls(**kwargs)}
+        return cls.many_cls(**list_kwargs)
         for key in kwargs:
             if key in cls.many_kwargs:
                 list_kwargs[key] = kwargs[key]
-        return cls.many_cls(**list_kwargs)
 
 
 class ManySerializerMethodHyperlinkedRelatedField(
