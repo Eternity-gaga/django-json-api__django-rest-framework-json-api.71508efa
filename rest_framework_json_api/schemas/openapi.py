@@ -363,23 +363,6 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
 
         return result
 
-    def _find_related_view(self, view_endpoints, related_serializer, parent_view):
-        """
-        For a given related_serializer, try to find it's "parent" view instance.
-
-        :param view_endpoints: list of all view endpoints
-        :param related_serializer: the related serializer for a given related field
-        :param parent_view: the parent view (used to find toMany vs. toOne).
-               TODO: not actually used.
-        :return:view
-        """
-        for _path, _method, view in view_endpoints:
-            view_serializer = view.get_serializer()
-            if isinstance(view_serializer, related_serializer):
-                return view
-
-        return None
-
     def _field_is_one_or_many(self, field, view):
         serializer = view.get_serializer()
         if isinstance(serializer.fields[field], ManyRelatedField):
