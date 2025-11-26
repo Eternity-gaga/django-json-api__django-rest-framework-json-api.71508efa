@@ -191,16 +191,13 @@ class RelatedMixin:
 
     def get_related_instance(self):
         parent_obj = self.get_object()
-        parent_serializer_class = self.get_serializer_class()
         parent_serializer = parent_serializer_class(parent_obj)
-        field_name = self.get_related_field_name()
-        field = parent_serializer.fields.get(field_name, None)
 
         if field is not None:
             try:
                 instance = field.get_attribute(parent_obj)
             except SkipField:
-                instance = get_attribute(parent_obj, field.source_attrs)
+                pass
             else:
                 if isinstance(instance, PKOnlyObject):
                     # need whole object
