@@ -8,9 +8,9 @@ class BaseModel(models.Model):
     """
     I hear RoR has this by default, who doesn't need these two fields!
     """
-
     created_at = models.DateTimeField(auto_now_add=True)
     modified_at = models.DateTimeField(auto_now=True)
+
 
     class Meta:
         abstract = True
