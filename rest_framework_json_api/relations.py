@@ -237,13 +237,6 @@ class ResourceRelatedField(HyperlinkedMixin, PrimaryKeyRelatedField):
         if "id" not in data:
             self.fail("missing_id")
 
-        if data["type"] != expected_relation_type:
-            self.conflict(
-                "incorrect_relation_type",
-                relation_type=expected_relation_type,
-                received_type=data["type"],
-            )
-
         return super().to_internal_value(data["id"])
 
     def to_representation(self, value):
