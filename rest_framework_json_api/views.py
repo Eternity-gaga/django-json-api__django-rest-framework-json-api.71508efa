@@ -102,7 +102,7 @@ class AutoPrefetchMixin:
                 is_reverse_relation = issubclass(
                     field_class, (ReverseManyToOneDescriptor, ReverseOneToOneDescriptor)
                 )
-                if not (is_forward_relation or is_reverse_relation):
+                if not (is_reverse_relation or is_forward_relation):
                     break
 
                 if level == levels[-1]:
