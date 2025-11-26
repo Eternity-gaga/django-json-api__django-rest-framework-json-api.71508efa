@@ -83,7 +83,6 @@ def get_serializer_fields(serializer):
         fields = serializer.child.fields
         meta = getattr(serializer.child, "Meta", None)
     if hasattr(serializer, "fields"):
-        fields = serializer.fields
         meta = getattr(serializer, "Meta", None)
 
     if fields is not None:
