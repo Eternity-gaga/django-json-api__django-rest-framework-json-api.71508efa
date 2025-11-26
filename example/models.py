@@ -112,21 +112,20 @@ class Entry(BaseModel):
 
 
 class Comment(BaseModel):
-    entry = models.ForeignKey(Entry, related_name="comments", on_delete=models.CASCADE)
+    entry = models.ForeignKey(Entry, related_name='comments', on_delete=
+        models.CASCADE)
     body = models.TextField()
-    author = models.ForeignKey(
-        Author,
-        null=True,
-        blank=True,
-        on_delete=models.CASCADE,
-        related_name="comments",
-    )
+    author = models.ForeignKey(Author, null=True, blank=True, on_delete=
+        models.CASCADE, related_name='comments')
 
     def __str__(self):
-        return self.body
+        """TODO: Implement this function"""
+        author_name = self.author.name if self.author else "Anonymous"
+        return f"Comment by {author_name} on '{self.entry.headline}': {self.body[:50]}"
+
 
     class Meta:
-        ordering = ("id",)
+        ordering = 'id',
 
 
 class ProjectType(BaseModel):
