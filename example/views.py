@@ -222,16 +222,15 @@ class NoFiltersetEntryViewSet(EntryViewSet):
 
 class AuthorViewSet(ModelViewSet):
     queryset = Author.objects.all()
-    filterset_fields = ("author_type", "name")
+    filterset_fields = 'author_type', 'name'
 
     def get_serializer_class(self):
-        serializer_classes = {
-            "list": AuthorListSerializer,
-            "retrieve": AuthorDetailSerializer,
-        }
-
-        action = getattr(self, "action", "")
-        return serializer_classes.get(action, AuthorSerializer)
+        """TODO: Implement this function"""
+        if self.action == 'list':
+            return AuthorListSerializer
+        elif self.action == 'retrieve':
+            return AuthorDetailSerializer
+        return AuthorSerializer
 
 
 class CommentViewSet(ModelViewSet):
