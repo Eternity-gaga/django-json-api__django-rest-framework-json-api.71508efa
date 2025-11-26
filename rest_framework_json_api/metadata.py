@@ -108,18 +108,6 @@ class JSONAPIMetadata(SimpleMetadata):
         else:
             field_info["type"] = self.type_lookup[field]
 
-        try:
-            serializer_model = serializer.Meta.model
-            field_info["relationship_type"] = self.relation_type_lookup[
-                getattr(serializer_model, field.field_name)
-            ]
-        except KeyError:
-            pass
-        except AttributeError:
-            pass
-        else:
-            field_info["relationship_resource"] = get_related_resource_type(field)
-
         field_info["required"] = getattr(field, "required", False)
 
         attrs = [
