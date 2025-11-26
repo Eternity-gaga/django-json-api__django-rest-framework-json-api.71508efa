@@ -157,7 +157,6 @@ class RelatedMixin:
         return serializer_class(instance, **kwargs)
 
     def get_related_serializer_class(self):
-        parent_serializer_class = self.get_serializer_class()
 
         if "related_field" in self.kwargs:
             field_name = self.get_related_field_name()
