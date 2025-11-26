@@ -103,32 +103,36 @@ class DjangoFilterBackend(DjangoFilterBackend):
 
         :raises ValidationError: for bad filter syntax
         """
-        filter_keys = []
-        # rewrite filter[field] query params to make DjangoFilterBackend work.
-        data = request.query_params.copy()
-        for qp, val in request.query_params.lists():
-            m = self.filter_regex.match(qp)
-            if m and (
-                not m.groupdict()["assoc"]
-                or m.groupdict()["ldelim"] != "["
-                or m.groupdict()["rdelim"] != "]"
-            ):
-                raise ValidationError(f"invalid query parameter: {qp}")
-            if m and qp != self.search_param:
-                if not all(val):
-                    raise ValidationError(f"missing value for query parameter {qp}")
-                # convert JSON:API relationship path to Django ORM's __ notation
-                key = m.groupdict()["assoc"].replace(".", "__")
-                key = undo_format_field_name(key)
-                data.setlist(key, val)
-                filter_keys.append(key)
-                del data[qp]
-        return {
-            "data": data,
-            "queryset": queryset,
-            "request": request,
-            "filter_keys": filter_keys,
+        kwargs = {
+            'request': request,
+            'queryset': queryset,
         }
+    
+        filter_keys = []
+        filters = {}
+    
+        for key, value in request.GET.items():
+            match = self.filter_regex.match(key)
+            if not match:
+                continue
+            
+            groups = match.groupdict()
+            if groups['ldelim'] != '[' or groups['rdelim'] != ']':
+                raise ValidationError(f"invalid filter syntax: {key}")
+            
+            field_name = groups['assoc']
+            if not field_name:
+                raise ValidationError(f"empty filter field: {key}")
+            
+            # Convert JSON:API field name to Django field name
+            django_field = undo_format_field_name(field_name).replace('.', '__')
+            filters[django_field] = value
+            filter_keys.append(django_field)
+    
+        kwargs['data'] = filters
+        kwargs['filter_keys'] = filter_keys
+    
+        return kwargs
 
     def get_schema_operation_parameters(self, view):
         """
