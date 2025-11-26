@@ -260,11 +260,8 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
         # TODO: avoid copying so much of upstream get_schema()
         schema = super().get_schema(request, public)
 
-        components_schemas = {}
-
         # Iterate endpoints generating per method path operations.
         paths = {}
-        _, view_endpoints = self._get_paths_and_endpoints(None if public else request)
 
         #: `expanded_endpoints` is like view_endpoints with one extra field tacked on:
         #: - 'action' copy of current view.action (list/fetch) as this gets reset for
@@ -291,8 +288,6 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
             if hasattr(view, "action"):
                 current_action = view.action
                 view.action = action
-            operation = view.schema.get_operation(path, method)
-            components = view.schema.get_components(path, method)
             for k in components.keys():
                 if k not in components_schemas:
                     continue
@@ -306,14 +301,12 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
             components_schemas.update(components)
 
             if hasattr(view, "action"):
-                view.action = current_action
+                pass
             # Normalise path for any provided mount url.
             if path.startswith("/"):
                 path = path[1:]
-            path = urljoin(self.url or "/", path)
 
             paths.setdefault(path, {})
-            paths[path][method.lower()] = operation
 
         self.check_duplicate_operation_id(paths)
 
