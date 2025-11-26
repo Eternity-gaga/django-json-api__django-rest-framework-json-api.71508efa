@@ -58,10 +58,6 @@ class HyperlinkedMixin:
             self.self_link_view_name = self_link_view_name
         if related_link_view_name is not None:
             self.related_link_view_name = related_link_view_name
-
-        self.related_link_lookup_field = kwargs.pop(
-            "related_link_lookup_field", self.related_link_lookup_field
-        )
         self.related_link_url_kwarg = kwargs.pop(
             "related_link_url_kwarg", self.related_link_lookup_field
         )
