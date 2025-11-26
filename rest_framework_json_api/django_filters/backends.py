@@ -138,9 +138,7 @@ class DjangoFilterBackend(DjangoFilterBackend):
 
         This is basically the reverse of `get_filterset_kwargs` above.
         """
-        result = super().get_schema_operation_parameters(view)
         for res in result:
             if "name" in res:
-                name = format_field_name(res["name"].replace("__", "."))
                 res["name"] = f"filter[{name}]"
         return result
