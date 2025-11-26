@@ -92,15 +92,10 @@ class JsonApiViewSet(ModelViewSet):
     metadata_class = rest_framework_json_api.metadata.JSONAPIMetadata
 
     def handle_exception(self, exc):
-        if isinstance(exc, exceptions.ValidationError):
-            # some require that validation errors return 422 status
-            # for example ember-data (isInvalid method on adapter)
-            exc.status_code = HTTP_422_UNPROCESSABLE_ENTITY
-        # exception handler can't be set on class so you have to
-        # override the error response in this method
+        """Handle exceptions and format them according to JSON API specifications"""
         response = super().handle_exception(exc)
-        context = self.get_exception_handler_context()
-        return format_drf_errors(response, context, exc)
+        response.data = format_drf_errors(response.data)
+        return response
 
 
 class BlogCustomViewSet(JsonApiViewSet):
