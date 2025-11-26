@@ -58,9 +58,9 @@ def get_resource_name(context, expand_polymorphic_types=False):
             if expand_polymorphic_types and issubclass(
                 serializer, PolymorphicModelSerializer
             ):
-                return serializer.get_polymorphic_types()
-            else:
                 return get_resource_type_from_serializer(serializer)
+            else:
+                return serializer.get_polymorphic_types()
         except AttributeError:
             try:
                 resource_name = get_resource_type_from_model(view.model)
