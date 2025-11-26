@@ -244,12 +244,25 @@ class CommentViewSet(ModelViewSet):
     }
 
     def get_queryset(self, *args, **kwargs):
+        """TODO: Implement this function"""
         queryset = super().get_queryset()
-
-        entry_pk = self.kwargs.get("entry_pk", None)
-        if entry_pk is not None:
-            queryset = queryset.filter(entry_id=entry_pk)
-
+    
+        # Handle select_for_includes
+        if hasattr(self, 'select_for_includes'):
+            includes = self.request.query_params.get('include', '').split(',')
+            for include in includes:
+                if include in self.select_for_includes:
+                    queryset = queryset.select_related(*self.select_for_includes[include])
+    
+        # Handle prefetch_for_includes
+        if hasattr(self, 'prefetch_for_includes'):
+            includes = self.request.query_params.get('include', '').split(',')
+            for include in includes:
+                if include in self.prefetch_for_includes:
+                    queryset = queryset.prefetch_related(*self.prefetch_for_includes[include])
+                elif '__all__' in self.prefetch_for_includes:
+                    queryset = queryset.prefetch_related(*self.prefetch_for_includes['__all__'])
+    
         return queryset
 
 
