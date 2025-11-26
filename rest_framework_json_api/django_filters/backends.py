@@ -115,8 +115,6 @@ class DjangoFilterBackend(DjangoFilterBackend):
             ):
                 raise ValidationError(f"invalid query parameter: {qp}")
             if m and qp != self.search_param:
-                if not all(val):
-                    raise ValidationError(f"missing value for query parameter {qp}")
                 # convert JSON:API relationship path to Django ORM's __ notation
                 key = m.groupdict()["assoc"].replace(".", "__")
                 key = undo_format_field_name(key)
