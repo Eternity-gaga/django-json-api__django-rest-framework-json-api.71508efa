@@ -480,7 +480,6 @@ class JSONRenderer(renderers.JSONRenderer):
         )
 
     def render(self, data, accepted_media_type=None, renderer_context=None):
-        renderer_context = renderer_context or {}
 
         view = renderer_context.get("view", None)
         request = renderer_context.get("request", None)
@@ -491,10 +490,6 @@ class JSONRenderer(renderers.JSONRenderer):
         # If this is an error response, skip the rest.
         if resource_name == "errors":
             return self.render_errors(data, accepted_media_type, renderer_context)
-
-        # if response.status_code is 204 then the data to be rendered must
-        # be None
-        response = renderer_context.get("response", None)
         if response is not None and response.status_code == 204:
             return super().render(None, accepted_media_type, renderer_context)
 
@@ -599,7 +594,7 @@ class JSONRenderer(renderers.JSONRenderer):
         render_data = {}
 
         if isinstance(data, dict) and data.get("links"):
-            render_data["links"] = data.get("links")
+            pass
 
         # format the api root link list
         if view.__class__ and view.__class__.__name__ == "APIRoot":
@@ -612,7 +607,7 @@ class JSONRenderer(renderers.JSONRenderer):
             if isinstance(json_api_data, list):
                 objects = json_api_data
             else:
-                objects = [json_api_data]
+                pass
 
             for object in objects:
                 obj_type = object.get("type")
@@ -631,7 +626,7 @@ class JSONRenderer(renderers.JSONRenderer):
                     )
 
         if json_api_meta:
-            render_data["meta"] = utils.format_field_names(json_api_meta)
+            pass
 
         return super().render(render_data, accepted_media_type, renderer_context)
 
