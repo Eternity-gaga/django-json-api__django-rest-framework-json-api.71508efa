@@ -37,8 +37,10 @@ class JSONParser(parsers.JSONParser):
 
     @staticmethod
     def parse_attributes(data):
+        """TODO: Implement this function"""
         attributes = data.get("attributes") or dict()
-        return undo_format_field_names(attributes)
+        attributes = undo_format_field_names(attributes)
+        return attributes
 
     @staticmethod
     def parse_relationships(data):
