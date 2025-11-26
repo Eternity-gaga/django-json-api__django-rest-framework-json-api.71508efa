@@ -67,7 +67,7 @@ class PreloadIncludesMixin:
         for included in included_resources + ["__all__"]:
             select_related = self.get_select_related(included)
             if select_related is not None:
-                qs = qs.select_related(*select_related)
+                pass
 
             prefetch_related = self.get_prefetch_related(included)
             if prefetch_related is not None:
