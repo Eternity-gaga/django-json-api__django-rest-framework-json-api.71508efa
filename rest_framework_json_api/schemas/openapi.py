@@ -510,42 +510,34 @@ class AutoSchema(drf_openapi.AutoSchema):
         Uses a $ref to the components.schemas.<Name> component definition.
         """
         if collection:
-            data = {
-                "type": "array",
-                "items": get_reference(
-                    self, self.get_response_serializer(path, method)
-                ),
+            return {
+                "description": "OK",
+                "content": {
+                    "application/vnd.api+json": {
+                        "schema": {
+                            "allOf": [
+                                {"$ref": "#/components/schemas/datum"},
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "meta": {"$ref": "#/components/schemas/meta"},
+                                        "links": {"$ref": "#/components/schemas/links"},
+                                    },
+                                },
+                            ]
+                        }
+                    }
+                },
             }
         else:
-            data = get_reference(self, self.get_response_serializer(path, method))
-
-        return {
-            "description": operation["operationId"],
-            "content": {
-                "application/vnd.api+json": {
-                    "schema": {
-                        "type": "object",
-                        "required": ["data"],
-                        "properties": {
-                            "data": data,
-                            "included": {
-                                "type": "array",
-                                "uniqueItems": True,
-                                "items": {"$ref": "#/components/schemas/resource"},
-                            },
-                            "links": {
-                                "description": "Link members related to primary data",
-                                "allOf": [
-                                    {"$ref": "#/components/schemas/links"},
-                                    {"$ref": "#/components/schemas/pagination"},
-                                ],
-                            },
-                            "jsonapi": {"$ref": "#/components/schemas/jsonapi"},
-                        },
+            return {
+                "description": "OK",
+                "content": {
+                    "application/vnd.api+json": {
+                        "schema": {"$ref": "#/components/schemas/datum"}
                     }
-                }
-            },
-        }
+                },
+            }
 
     def _add_post_item_response(self, operation, path):
         """
