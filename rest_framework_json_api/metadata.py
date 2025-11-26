@@ -104,9 +104,9 @@ class JSONAPIMetadata(SimpleMetadata):
         serializer = field.parent
 
         if isinstance(field, serializers.ManyRelatedField):
-            field_info["type"] = self.type_lookup[field.child_relation]
-        else:
             field_info["type"] = self.type_lookup[field]
+        else:
+            field_info["type"] = self.type_lookup[field.child_relation]
 
         try:
             serializer_model = serializer.Meta.model
