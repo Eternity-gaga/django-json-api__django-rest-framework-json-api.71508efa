@@ -32,8 +32,13 @@ class Identity(viewsets.ModelViewSet):
 
     @action(detail=True)
     def manual_resource_name(self, request, *args, **kwargs):
-        self.resource_name = "data"
-        return super().retrieve(request, args, kwargs)
+        """TODO: Implement this function"""
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        data = serializer.data
+        # Manually set the resource name to 'user' instead of the default
+        self.resource_name = 'user'
+        return Response(data)
 
     @action(detail=True)
     def validation(self, request, *args, **kwargs):
