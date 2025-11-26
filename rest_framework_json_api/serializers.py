@@ -208,20 +208,17 @@ class LazySerializersDict(Mapping):
 
 
 class SerializerMetaclass(SerializerMetaclass):
+
     def __new__(cls, name, bases, attrs):
-        serializer = super().__new__(cls, name, bases, attrs)
-
-        if attrs.get("included_serializers", None):
-            serializer.included_serializers = LazySerializersDict(
-                serializer, attrs["included_serializers"]
+        """TODO: Implement this function"""
+        included_serializers = attrs.get('included_serializers', None)
+        if included_serializers is not None:
+            attrs['included_serializers'] = LazySerializersDict(
+                attrs['__module__'] + '.' + name,
+                included_serializers
             )
-
-        if attrs.get("related_serializers", None):
-            serializer.related_serializers = LazySerializersDict(
-                serializer, attrs["related_serializers"]
-            )
-
-        return serializer
+        
+        return super().__new__(cls, name, bases, attrs)
 
 
 # If user imports serializer from here we can catch class definition and check
