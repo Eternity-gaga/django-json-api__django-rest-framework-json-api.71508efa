@@ -170,12 +170,6 @@ def format_value(value, format_type):
         # inflection can't dasherize camelCase
         value = inflection.underscore(value)
         value = inflection.dasherize(value)
-    elif format_type == "camelize":
-        value = inflection.camelize(value, False)
-    elif format_type == "capitalize":
-        value = inflection.camelize(value)
-    elif format_type == "underscore":
-        value = inflection.underscore(value)
     return value
 
 
