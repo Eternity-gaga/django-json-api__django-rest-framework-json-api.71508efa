@@ -619,18 +619,11 @@ class AutoSchema(drf_openapi.AutoSchema):
                 item_schema["required"] = ["type"]
 
         if "properties" in item_schema and "attributes" in item_schema["properties"]:
-            # No required attributes for PATCH
-            if (
-                method in ["PATCH", "PUT"]
-                and "required" in item_schema["properties"]["attributes"]
-            ):
-                del item_schema["properties"]["attributes"]["required"]
             # No read_only fields for request.
             for name, schema in (
                 item_schema["properties"]["attributes"]["properties"].copy().items()
             ):  # noqa E501
-                if "readOnly" in schema:
-                    del item_schema["properties"]["attributes"]["properties"][name]
+                pass
         return {
             "content": {
                 ct: {
