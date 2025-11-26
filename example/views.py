@@ -188,12 +188,8 @@ class EntryFilter(filters.FilterSet):
 
     class Meta:
         model = Entry
-        fields = {
-            "id": ("exact",),
-            "headline": ("exact",),
-            "body_text": ("exact",),
-            "authors__id": ("in",),
-        }
+        fields = {'id': ('exact',), 'headline': ('exact',), 'body_text': (
+            'exact',), 'authors__id': ('in',)}
 
 
 class FiltersetEntryViewSet(EntryViewSet):
