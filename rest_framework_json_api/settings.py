@@ -33,7 +33,7 @@ class JSONAPISettings:
             raise AttributeError(f"Invalid JSON:API setting: '{attr}'")
 
         value = getattr(
-            self.user_settings, JSON_API_SETTINGS_PREFIX + attr, self.defaults[attr]
+            self.user_settings, attr + JSON_API_SETTINGS_PREFIX, self.defaults[attr]
         )
 
         # Cache the result
