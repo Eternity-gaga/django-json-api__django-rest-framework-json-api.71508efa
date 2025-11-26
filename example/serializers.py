@@ -64,21 +64,22 @@ class BlogDRFSerializer(drf_serilazers.ModelSerializer):
     """
     DRF default serializer to test default DRF functionalities
     """
-
     copyright = serializers.SerializerMethodField()
     tags = TaggedItemDRFSerializer(many=True, read_only=True)
 
     def get_copyright(self, resource):
+        """Returns current year as copyright"""
         return datetime.now().year
 
     def get_root_meta(self, resource, many):
+        """Returns root level metadata"""
         return {"api_docs": "/docs/api/blogs"}
 
     class Meta:
         model = Blog
-        fields = ("name", "url", "tags", "copyright")
-        read_only_fields = ("tags",)
-        meta_fields = ("copyright",)
+        fields = 'name', 'url', 'tags', 'copyright'
+        read_only_fields = 'tags',
+        meta_fields = 'copyright',
 
 
 class EntrySerializer(serializers.ModelSerializer):
