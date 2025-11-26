@@ -88,13 +88,17 @@ class DjangoFilterBackend(DjangoFilterBackend):
         requests a filter. Make sure they see an error too. This means
         we have to `get_filterset_kwargs()` even if there's no `filterset_class`.
         """
-        # TODO: .base_filters vs. .filters attr (not always present)
         filterset_class = self.get_filterset_class(view, queryset)
-        kwargs = self.get_filterset_kwargs(request, queryset, view)
-        self._validate_filter(kwargs.pop("filter_keys"), filterset_class)
+        filterset_kwargs = self.get_filterset_kwargs(request, queryset, view)
+    
+        if filterset_class is None and filterset_kwargs['filter_keys']:
+            raise ValidationError("Filtering is not supported")
+    
         if filterset_class is None:
             return None
-        return filterset_class(**kwargs)
+        
+        self._validate_filter(filterset_kwargs['filter_keys'], filterset_class)
+        return filterset_class(**filterset_kwargs)
 
     def get_filterset_kwargs(self, request, queryset, view):
         """
