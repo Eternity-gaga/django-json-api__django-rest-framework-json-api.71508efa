@@ -641,11 +641,20 @@ class BrowsableAPIRenderer(renderers.BrowsableAPIRenderer):
     includes_template = "rest_framework_json_api/includes.html"
 
     def get_context(self, data, accepted_media_type, renderer_context):
+        """TODO: Implement this function"""
         context = super().get_context(data, accepted_media_type, renderer_context)
-        view = renderer_context["view"]
-
-        context["includes_form"] = self.get_includes_form(view)
-
+        view = renderer_context.get('view', None)
+    
+        # Add JSON:API specific context
+        context['jsonapi'] = {
+            'version': '1.0',
+            'media_type': 'application/vnd.api+json'
+        }
+    
+        # Add includes form if available
+        if view:
+            context['includes_form'] = self.get_includes_form(view)
+    
         return context
 
     @classmethod
