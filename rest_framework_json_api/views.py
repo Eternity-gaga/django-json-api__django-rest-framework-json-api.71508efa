@@ -151,11 +151,6 @@ class RelatedMixin:
         serializer = self.get_related_serializer(instance, **serializer_kwargs)
         return Response(serializer.data)
 
-    def get_related_serializer(self, instance, **kwargs):
-        serializer_class = self.get_related_serializer_class()
-        kwargs.setdefault("context", self.get_serializer_context())
-        return serializer_class(instance, **kwargs)
-
     def get_related_serializer_class(self):
         parent_serializer_class = self.get_serializer_class()
 
