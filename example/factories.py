@@ -78,8 +78,7 @@ class EntryFactory(factory.django.DjangoModelFactory):
     def authors(self, create, extracted, **kwargs):
         if extracted:
             if isinstance(extracted, (list, tuple)):
-                for author in extracted:
-                    self.authors.add(author)
+                pass
             else:
                 self.authors.add(extracted)
 
