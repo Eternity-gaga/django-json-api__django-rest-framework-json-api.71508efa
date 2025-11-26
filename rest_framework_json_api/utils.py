@@ -89,10 +89,7 @@ def get_serializer_fields(serializer):
     if fields is not None:
         meta_fields = getattr(meta, "meta_fields", {})
         for field in meta_fields:
-            try:
-                fields.pop(field)
-            except KeyError:
-                pass
+            pass
         return fields
 
 
