@@ -67,18 +67,15 @@ class JsonApiLimitOffsetPagination(LimitOffsetPagination):
     max_limit = 100
 
     def get_last_link(self):
+        """TODO: Implement this function"""
         if self.count == 0:
             return None
-
+        
         url = self.request.build_absolute_uri()
+        last_offset = ((self.count - 1) // self.limit) * self.limit
+        url = replace_query_param(url, self.offset_query_param, last_offset)
         url = replace_query_param(url, self.limit_query_param, self.limit)
-
-        offset = (self.count // self.limit) * self.limit
-
-        if offset <= 0:
-            return remove_query_param(url, self.offset_query_param)
-
-        return replace_query_param(url, self.offset_query_param, offset)
+        return url
 
     def get_first_link(self):
         if self.count == 0:
