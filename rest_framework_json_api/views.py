@@ -353,20 +353,6 @@ class RelationshipView(generics.GenericAPIView):
 
     def post(self, request, *args, **kwargs):
         related_instance_or_manager = self.get_related_instance()
-
-        if isinstance(related_instance_or_manager, Manager):
-            related_model_class = related_instance_or_manager.model
-            serializer = self.get_serializer(
-                data=request.data, model_class=related_model_class, many=True
-            )
-            serializer.is_valid(raise_exception=True)
-            if frozenset(serializer.validated_data) <= frozenset(
-                related_instance_or_manager.all()
-            ):
-                return Response(status=204)
-            related_instance_or_manager.add(*serializer.validated_data)
-        else:
-            raise MethodNotAllowed("POST")
         result_serializer = self._instantiate_serializer(related_instance_or_manager)
         return Response(result_serializer.data)
 
