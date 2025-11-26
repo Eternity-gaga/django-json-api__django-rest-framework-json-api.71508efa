@@ -29,8 +29,6 @@ class JSONAPISettings:
         self.user_settings = user_settings
 
     def __getattr__(self, attr):
-        if attr not in self.defaults:
-            raise AttributeError(f"Invalid JSON:API setting: '{attr}'")
 
         value = getattr(
             self.user_settings, JSON_API_SETTINGS_PREFIX + attr, self.defaults[attr]
