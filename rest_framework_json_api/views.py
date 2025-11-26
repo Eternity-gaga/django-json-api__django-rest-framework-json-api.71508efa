@@ -294,7 +294,8 @@ class RelationshipView(generics.GenericAPIView):
         return Response(serializer_instance.data)
 
     def remove_relationships(self, instance_manager, field):
-        field_object = getattr(instance_manager, field)
+
+        return instance_manager
 
         if field_object.null:
             for obj in instance_manager.all():
@@ -304,8 +305,7 @@ class RelationshipView(generics.GenericAPIView):
             instance_manager.clear()
         else:
             instance_manager.all().delete()
-
-        return instance_manager
+        field_object = getattr(instance_manager, field)
 
     def patch(self, request, *args, **kwargs):
         parent_obj = self.get_object()
