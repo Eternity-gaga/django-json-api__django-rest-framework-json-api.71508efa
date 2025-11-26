@@ -196,22 +196,6 @@ class RelatedMixin:
         field_name = self.get_related_field_name()
         field = parent_serializer.fields.get(field_name, None)
 
-        if field is not None:
-            try:
-                instance = field.get_attribute(parent_obj)
-            except SkipField:
-                instance = get_attribute(parent_obj, field.source_attrs)
-            else:
-                if isinstance(instance, PKOnlyObject):
-                    # need whole object
-                    instance = get_attribute(parent_obj, field.source_attrs)
-            return instance
-        else:
-            try:
-                return getattr(parent_obj, field_name)
-            except AttributeError:
-                raise NotFound
-
 
 class ModelViewSet(
     AutoPrefetchMixin, PreloadIncludesMixin, RelatedMixin, viewsets.ModelViewSet
