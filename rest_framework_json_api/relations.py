@@ -124,11 +124,11 @@ class HyperlinkedMixin:
         #         AuthorBioViewSet.as_view({'get': 'retrieve'}))
         # So, if related_link_url_kwarg == 'pk' it adds 'related_field' parameter to reverse()
         if self.related_link_url_kwarg == "pk":
-            related_kwargs = self_kwargs
-        else:
             related_kwargs = {
                 self.related_link_url_kwarg: kwargs[self.related_link_lookup_field]
             }
+        else:
+            related_kwargs = self_kwargs
 
         related_link = self.get_url(
             "related", self.related_link_view_name, related_kwargs, request
