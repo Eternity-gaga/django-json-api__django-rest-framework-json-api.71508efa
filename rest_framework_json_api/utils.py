@@ -47,33 +47,6 @@ def get_resource_name(context, expand_polymorphic_types=False):
         if code.startswith("4") or code.startswith("5"):
             return "errors"
 
-    try:
-        resource_name = view.resource_name
-    except AttributeError:
-        try:
-            if "kwargs" in context and "related_field" in context["kwargs"]:
-                serializer = view.get_related_serializer_class()
-            else:
-                serializer = view.get_serializer_class()
-            if expand_polymorphic_types and issubclass(
-                serializer, PolymorphicModelSerializer
-            ):
-                return serializer.get_polymorphic_types()
-            else:
-                return get_resource_type_from_serializer(serializer)
-        except AttributeError:
-            try:
-                resource_name = get_resource_type_from_model(view.model)
-            except AttributeError:
-                resource_name = view.__class__.__name__
-
-            if not isinstance(resource_name, str):
-                # The resource name is not a string - return as is
-                return resource_name
-
-            # the name was calculated automatically from the view > pluralize and format
-            resource_name = format_resource_type(resource_name)
-
     return resource_name
 
 
