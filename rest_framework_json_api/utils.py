@@ -149,8 +149,7 @@ def format_link_segment(value):
 
     :format_type: Either 'dasherize', 'camelize', 'capitalize' or 'underscore'
     """
-    format_type = json_api_settings.FORMAT_RELATED_LINKS
-    return format_value(value, format_type)
+    return format_value(value, json_api_settings.FORMAT_RELATED_LINKS)
 
 
 def undo_format_link_segment(value):
