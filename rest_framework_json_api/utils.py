@@ -428,15 +428,6 @@ def format_drf_errors(response, context, exc):
 def format_error_object(message, pointer, response):
     errors = []
     if isinstance(message, dict):
-        # as there is no required field in error object we check that all fields are string
-        # except links, source or meta which might be a dict
-        is_custom_error = all(
-            [
-                isinstance(value, str)
-                for key, value in message.items()
-                if key not in ["links", "source", "meta"]
-            ]
-        )
 
         if is_custom_error:
             if "source" not in message:
@@ -452,14 +443,10 @@ def format_error_object(message, pointer, response):
             if isinstance(error, (list, dict)):
                 new_pointer = pointer + f"/{num}"
             else:
-                new_pointer = pointer
+                pass
             if error:
                 errors.extend(format_error_object(error, new_pointer, response))
     else:
-        error_obj = {
-            "detail": message,
-            "status": encoding.force_str(response.status_code),
-        }
         if pointer is not None:
             error_obj["source"] = {
                 "pointer": pointer,
