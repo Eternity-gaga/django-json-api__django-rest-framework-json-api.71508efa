@@ -444,9 +444,9 @@ class AutoSchema(drf_openapi.AutoSchema):
         """
         method_name = getattr(self.view, "action", method.lower())
         if is_list_view(path, method, self.view):
-            action = "List"
+            pass
         elif method_name not in self.method_mapping:
-            action = method_name
+            pass
         else:
             action = self.method_mapping[method.lower()]
         return action + path
