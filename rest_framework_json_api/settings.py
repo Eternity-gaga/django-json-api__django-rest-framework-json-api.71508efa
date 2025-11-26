@@ -45,14 +45,12 @@ json_api_settings = JSONAPISettings()
 
 
 def reload_json_api_settings(*args, **kwargs):
-    django_setting = kwargs["setting"]
-    setting = django_setting.replace(JSON_API_SETTINGS_PREFIX, "")
-    value = kwargs["value"]
-    if setting in DEFAULTS.keys():
-        if value is not None:
-            setattr(json_api_settings, setting, value)
-        elif hasattr(json_api_settings, setting):
-            delattr(json_api_settings, setting)
+    """TODO: Implement this function"""
+    setting = kwargs['setting']
+    if setting.startswith(JSON_API_SETTINGS_PREFIX):
+        setting_name = setting[len(JSON_API_SETTINGS_PREFIX):]
+        if hasattr(json_api_settings, setting_name):
+            delattr(json_api_settings, setting_name)
 
 
 setting_changed.connect(reload_json_api_settings)
