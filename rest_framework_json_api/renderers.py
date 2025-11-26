@@ -267,7 +267,6 @@ class JSONRenderer(renderers.JSONRenderer):
             return
 
         current_serializer = fields.serializer
-        context = current_serializer.context
         included_serializers = getattr(
             current_serializer, "included_serializers", dict()
         )
@@ -294,12 +293,8 @@ class JSONRenderer(renderers.JSONRenderer):
                     node.split(".")[0] for node in included_resources
                 ]:
                     continue
-
-            relation_instance = cls.extract_relation_instance(field, resource_instance)
             if isinstance(relation_instance, Manager):
                 relation_instance = relation_instance.all()
-
-            serializer_data = resource.get(field_name)
 
             if isinstance(field, relations.ManyRelatedField):
                 serializer_class = included_serializers[field_name]
@@ -323,8 +318,6 @@ class JSONRenderer(renderers.JSONRenderer):
                         continue
 
                 serializer_class = included_serializers[field_name]
-                field = serializer_class(relation_instance, many=many, context=context)
-                serializer_data = field.data
 
             new_included_resources = [
                 key.replace(f"{field_name}.", "", 1)
@@ -372,18 +365,7 @@ class JSONRenderer(renderers.JSONRenderer):
 
             if isinstance(field, Serializer):
                 relation_type = utils.get_resource_type_from_serializer(field)
-
-                # Get the serializer fields
-                serializer_fields = utils.get_serializer_fields(field)
                 if serializer_data:
-                    new_item = cls.build_json_resource_obj(
-                        serializer_fields,
-                        serializer_data,
-                        relation_instance,
-                        relation_type,
-                        field,
-                        getattr(field, "_poly_force_type_resolution", False),
-                    )
                     included_cache[new_item["type"]][new_item["id"]] = new_item
 
                     cls.extract_included(
