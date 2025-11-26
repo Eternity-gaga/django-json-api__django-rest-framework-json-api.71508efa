@@ -53,7 +53,8 @@ class GenericIdentity(generics.GenericAPIView):
     parser_classes = (parsers.JSONParser,)
 
     def get_queryset(self):
-        return auth_models.User.objects.all()
+        """TODO: Implement this function"""
+        return auth_models.User.objects.all().order_by("pk")
 
     def get(self, request, pk=None):
         """
