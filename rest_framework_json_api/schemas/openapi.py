@@ -403,37 +403,45 @@ class AutoSchema(drf_openapi.AutoSchema):
         - collections
         - special handling for POST, PATCH, DELETE
         """
-        operation = {}
-        operation["operationId"] = self.get_operation_id(path, method)
-        operation["description"] = self.get_description(path, method)
+        operation = {
+            'tags': self.get_tags(path, method),
+            'summary': self.get_summary(path, method),
+            'operationId': self.get_operation_id(path, method),
+            'parameters': [],
+        }
 
-        serializer = self.get_response_serializer(path, method)
+        # Add common JSON:API parameters
+        serializer = self.get_request_serializer(path, method)
+        if serializer is not None:
+            operation['parameters'].extend(self._get_include_parameters(path, method, serializer))
+            operation['parameters'].extend(self._get_fields_parameters(path, method))
 
-        parameters = []
-        parameters += self.get_path_parameters(path, method)
-        # pagination, filters only apply to GET/HEAD of collections and items
-        if method in ["GET", "HEAD"]:
-            parameters += self._get_include_parameters(path, method, serializer)
-            parameters += self._get_fields_parameters(path, method)
-            parameters += self.get_pagination_parameters(path, method)
-            parameters += self.get_filter_parameters(path, method)
-        operation["parameters"] = parameters
-        operation["tags"] = self.get_tags(path, method)
-
-        # get request and response code schemas
-        if method == "GET":
+        # Add method-specific parameters and responses
+        method_lower = method.lower()
+        if method_lower == 'get':
             if is_list_view(path, method, self.view):
                 self._add_get_collection_response(operation, path)
             else:
                 self._add_get_item_response(operation, path)
-        elif method == "POST":
+        elif method_lower == 'post':
             self._add_post_item_response(operation, path)
-        elif method == "PATCH":
+        elif method_lower == 'patch':
             self._add_patch_item_response(operation, path)
-        elif method == "DELETE":
-            # should only allow deleting a resource, not a collection
-            # TODO: implement delete of a relationship in future release.
+        elif method_lower == 'delete':
             self._add_delete_item_response(operation, path)
+        else:
+            # Fallback for other methods (HEAD, OPTIONS)
+            operation['responses'] = {
+                '200': {
+                    'description': 'OK',
+                    'content': {
+                        'application/vnd.api+json': {
+                            'schema': {'$ref': '#/components/schemas/datum'}
+                        }
+                    }
+                }
+            }
+
         return operation
 
     def get_operation_id(self, path, method):
