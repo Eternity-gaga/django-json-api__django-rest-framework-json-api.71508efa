@@ -30,42 +30,52 @@ from rest_framework_json_api.utils import (
 
 
 class ResourceIdentifierObjectSerializer(BaseSerializer):
-    default_error_messages = {
-        "incorrect_model_type": _(
-            "Incorrect model type. Expected {model_type}, received {received_type}."
-        ),
-        "does_not_exist": _('Invalid pk "{pk_value}" - object does not exist.'),
-        "incorrect_type": _("Incorrect type. Expected pk value, received {data_type}."),
-    }
-
+    default_error_messages = {'incorrect_model_type': _(
+        'Incorrect model type. Expected {model_type}, received {received_type}.'
+        ), 'does_not_exist': _(
+        'Invalid pk "{pk_value}" - object does not exist.'),
+        'incorrect_type': _(
+        'Incorrect type. Expected pk value, received {data_type}.')}
     model_class = None
 
     def __init__(self, *args, **kwargs):
-        self.model_class = kwargs.pop("model_class", self.model_class)
-        # this has no fields but assumptions are made elsewhere that self.fields exists.
-        self.fields = {}
+        self.model_class = kwargs.pop('model_class', self.model_class)
         super().__init__(*args, **kwargs)
 
     def to_representation(self, instance):
         return {
-            "type": get_resource_type_from_instance(instance),
-            "id": str(instance.pk),
+            'type': get_resource_type_from_instance(instance),
+            'id': str(instance.pk)
         }
 
     def to_internal_value(self, data):
-        if data["type"] != get_resource_type_from_model(self.model_class):
-            self.fail(
-                "incorrect_model_type",
-                model_type=self.model_class,
-                received_type=data["type"],
-            )
-        pk = data["id"]
+        if not isinstance(data, dict):
+            self.fail('incorrect_type', data_type=type(data).__name__)
+
         try:
-            return self.model_class.objects.get(pk=pk)
+            resource_type = data['type']
+            resource_id = data['id']
+        except KeyError as exc:
+            raise ParseError(f"Missing required field: {exc.args[0]}")
+
+        if self.model_class is not None:
+            expected_type = get_resource_type_from_model(self.model_class)
+            if resource_type != expected_type:
+                self.fail('incorrect_model_type', 
+                         model_type=expected_type, 
+                         received_type=resource_type)
+
+        try:
+            instance = self.model_class.objects.get(pk=resource_id)
         except ObjectDoesNotExist:
-            self.fail("does_not_exist", pk_value=pk)
-        except (TypeError, ValueError):
-            self.fail("incorrect_type", data_type=type(data["pk"]).__name__)
+            self.fail('does_not_exist', pk_value=resource_id)
+        except AttributeError:
+            raise ParseError(
+                "The `model_class` attribute must be set on the serializer "
+                "to use `.to_internal_value()`."
+            )
+
+        return instance
 
 
 class SparseFieldsetsMixin:
