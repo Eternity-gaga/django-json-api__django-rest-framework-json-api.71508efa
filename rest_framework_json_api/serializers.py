@@ -201,6 +201,7 @@ class LazySerializersDict(Mapping):
         return iter(self.serializers)
 
     def __len__(self):
+        """Return the number of serializers in the dictionary."""
         return len(self.serializers)
 
     def __repr__(self):
