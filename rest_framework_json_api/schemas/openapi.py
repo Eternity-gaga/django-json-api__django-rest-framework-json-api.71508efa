@@ -442,14 +442,10 @@ class AutoSchema(drf_openapi.AutoSchema):
         used for the main path as well as such as related and relationships.
         This concatenates the (mapped) method name and path as the spec allows most any
         """
-        method_name = getattr(self.view, "action", method.lower())
-        if is_list_view(path, method, self.view):
-            action = "List"
-        elif method_name not in self.method_mapping:
-            action = method_name
-        else:
-            action = self.method_mapping[method.lower()]
-        return action + path
+        method_name = method.lower()
+        path_name = path.strip('/').replace('/', '_').replace('-', '_').lower()
+        path_name = path_name.replace('{', '').replace('}', '')
+        return f"{method_name}_{path_name}"
 
     def _get_include_parameters(self, path, method, serializer):
         """
