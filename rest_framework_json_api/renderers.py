@@ -653,9 +653,6 @@ class BrowsableAPIRenderer(renderers.BrowsableAPIRenderer):
         if not already_seen:
             already_seen = set()
 
-        if serializer in already_seen:
-            return []
-
         included_serializers = []
         already_seen.add(serializer)
 
