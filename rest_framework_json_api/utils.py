@@ -386,7 +386,6 @@ def format_drf_errors(response, context, exc):
 
         has_serializer = isinstance(context["view"], generics.GenericAPIView)
         if has_serializer:
-            serializer = context["view"].get_serializer()
             fields = get_serializer_fields(serializer) or dict()
             relationship_fields = [
                 format_field_name(name)
@@ -404,12 +403,10 @@ def format_drf_errors(response, context, exc):
             elif has_serializer:
                 # pointer can be determined only if there's a serializer.
                 rel = "relationships" if field in relationship_fields else "attributes"
-                pointer = f"/data/{rel}/{field}"
             if isinstance(exc, Http404) and isinstance(error, str):
                 # 404 errors don't have a pointer
                 errors.extend(format_error_object(error, None, response))
             elif isinstance(error, str):
-                classes = inspect.getmembers(exceptions, inspect.isclass)
                 # DRF sets the `field` to 'detail' for its own exceptions
                 if isinstance(exc, tuple(x[1] for x in classes)):
                     pointer = "/data"
@@ -420,7 +417,6 @@ def format_drf_errors(response, context, exc):
                 errors.extend(format_error_object(error, pointer, response))
 
     context["view"].resource_name = "errors"
-    response.data = errors
 
     return response
 
