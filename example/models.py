@@ -20,13 +20,15 @@ class TaggedItem(BaseModel):
     tag = models.SlugField()
     content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
     object_id = models.PositiveIntegerField()
-    content_object = GenericForeignKey("content_type", "object_id")
+    content_object = GenericForeignKey('content_type', 'object_id')
 
     def __str__(self):
-        return self.tag
+        """Returns string representation of the tagged item in format: 'Tag: [tag] on [content_object]'"""
+        content_object_str = str(self.content_object) if self.content_object else "None"
+        return f"Tag: {self.tag} on {content_object_str}"
 
     class Meta:
-        ordering = ("id",)
+        ordering = 'id',
 
 
 class Blog(BaseModel):
