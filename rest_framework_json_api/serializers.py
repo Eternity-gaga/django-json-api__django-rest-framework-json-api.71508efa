@@ -454,9 +454,7 @@ class PolymorphicModelSerializer(
         Retrieve the appropriate polymorphic serializer and use this to handle representation.
         """
         serializer_class = self.get_polymorphic_serializer_for_instance(instance)
-        return serializer_class(instance, context=self.context).to_representation(
-            instance
-        )
+        return serializer_class(instance, context=self.context).to_representation(instance)
 
     def to_internal_value(self, data):
         """
