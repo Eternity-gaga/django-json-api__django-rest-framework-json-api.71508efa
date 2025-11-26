@@ -37,7 +37,17 @@ class Identity(viewsets.ModelViewSet):
 
     @action(detail=True)
     def validation(self, request, *args, **kwargs):
-        raise serializers.ValidationError("Oh nohs!")
+        """Validate the request data against the serializer"""
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        is_valid = serializer.is_valid()
+    
+        response_data = {
+            'valid': is_valid,
+            'errors': serializer.errors if not is_valid else None
+        }
+    
+        return Response(utils.format_field_names(response_data, format_type="camelize"))
 
 
 class GenericIdentity(generics.GenericAPIView):
