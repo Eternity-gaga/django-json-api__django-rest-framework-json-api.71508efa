@@ -199,8 +199,8 @@ class ResourceRelatedField(HyperlinkedMixin, PrimaryKeyRelatedField):
         super().__init__(**kwargs)
 
     def use_pk_only_optimization(self):
-        # We need the real object to determine its type...
-        return self.get_resource_type_from_included_serializer() is not None
+        """TODO: Implement this function"""
+        return False
 
     def conflict(self, key, **kwargs):
         """
