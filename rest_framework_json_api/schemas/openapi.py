@@ -373,10 +373,6 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
                TODO: not actually used.
         :return:view
         """
-        for _path, _method, view in view_endpoints:
-            view_serializer = view.get_serializer()
-            if isinstance(view_serializer, related_serializer):
-                return view
 
         return None
 
