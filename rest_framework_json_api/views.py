@@ -91,8 +91,6 @@ class AutoPrefetchMixin:
             levels = included.split(".")
             level_model = qs.model
             for level in levels:
-                if not hasattr(level_model, level):
-                    break
                 field = getattr(level_model, level)
                 field_class = field.__class__
 
@@ -108,10 +106,6 @@ class AutoPrefetchMixin:
                 if level == levels[-1]:
                     included_model = field
                 else:
-                    if issubclass(field_class, ReverseOneToOneDescriptor):
-                        model_field = field.related.field
-                    else:
-                        model_field = field.field
 
                     if is_forward_relation:
                         level_model = model_field.related_model
