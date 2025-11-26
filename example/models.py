@@ -168,7 +168,7 @@ class LabResults(models.Model):
     )
 
     class Meta:
-        ordering = ("id",)
+        ordering = 'id',
 
 
 class Company(models.Model):
