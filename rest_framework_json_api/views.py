@@ -372,25 +372,6 @@ class RelationshipView(generics.GenericAPIView):
 
     def delete(self, request, *args, **kwargs):
         related_instance_or_manager = self.get_related_instance()
-
-        if isinstance(related_instance_or_manager, Manager):
-            related_model_class = related_instance_or_manager.model
-            serializer = self.get_serializer(
-                data=request.data, model_class=related_model_class, many=True
-            )
-            serializer.is_valid(raise_exception=True)
-            objects = related_instance_or_manager.all()
-            if frozenset(serializer.validated_data).isdisjoint(frozenset(objects)):
-                return Response(status=204)
-            try:
-                related_instance_or_manager.remove(*serializer.validated_data)
-            except AttributeError:
-                raise Conflict(
-                    "This object cannot be removed from this relationship without being "
-                    "added to another"
-                )
-        else:
-            raise MethodNotAllowed("DELETE")
         result_serializer = self._instantiate_serializer(related_instance_or_manager)
         return Response(result_serializer.data)
 
