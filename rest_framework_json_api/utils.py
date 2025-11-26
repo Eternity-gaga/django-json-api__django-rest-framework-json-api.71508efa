@@ -374,55 +374,32 @@ class Hyperlink(str):
 
 
 def format_drf_errors(response, context, exc):
+    """Format Django REST framework errors into JSON:API compliant error objects."""
     errors = []
-    # handle generic errors. ValidationError('test') in a view for example
-    if isinstance(response.data, list):
-        for message in response.data:
-            errors.extend(format_error_object(message, "/data", response))
-    # handle all errors thrown from serializers
+    pointer = None
+
+    if isinstance(exc, exceptions.ValidationError):
+        if hasattr(exc, 'detail'):
+            if isinstance(exc.detail, dict):
+                for field_name, field_errors in exc.detail.items():
+                    field_name = undo_format_field_name(field_name)
+                    pointer = f"/data/attributes/{field_name}"
+                    errors.extend(format_error_object(field_errors, pointer, response))
+            elif isinstance(exc.detail, list):
+                errors.extend(format_error_object(exc.detail, pointer, response))
+        else:
+            errors.extend(format_error_object(str(exc), pointer, response))
+    elif isinstance(exc, Http404):
+        errors.extend(format_error_object(str(exc), pointer, response))
+    elif isinstance(exc, APIException):
+        if hasattr(exc, 'detail'):
+            errors.extend(format_error_object(exc.detail, pointer, response))
+        else:
+            errors.extend(format_error_object(str(exc), pointer, response))
     else:
-        # Avoid circular deps
-        from rest_framework import generics
+        errors.extend(format_error_object(str(exc), pointer, response))
 
-        has_serializer = isinstance(context["view"], generics.GenericAPIView)
-        if has_serializer:
-            serializer = context["view"].get_serializer()
-            fields = get_serializer_fields(serializer) or dict()
-            relationship_fields = [
-                format_field_name(name)
-                for name, field in fields.items()
-                if is_relationship_field(field)
-            ]
-
-        for field, error in response.data.items():
-            non_field_error = field == api_settings.NON_FIELD_ERRORS_KEY
-            field = format_field_name(field)
-            pointer = None
-            if non_field_error:
-                # Serializer error does not refer to a specific field.
-                pointer = "/data"
-            elif has_serializer:
-                # pointer can be determined only if there's a serializer.
-                rel = "relationships" if field in relationship_fields else "attributes"
-                pointer = f"/data/{rel}/{field}"
-            if isinstance(exc, Http404) and isinstance(error, str):
-                # 404 errors don't have a pointer
-                errors.extend(format_error_object(error, None, response))
-            elif isinstance(error, str):
-                classes = inspect.getmembers(exceptions, inspect.isclass)
-                # DRF sets the `field` to 'detail' for its own exceptions
-                if isinstance(exc, tuple(x[1] for x in classes)):
-                    pointer = "/data"
-                errors.extend(format_error_object(error, pointer, response))
-            elif isinstance(error, list):
-                errors.extend(format_error_object(error, pointer, response))
-            else:
-                errors.extend(format_error_object(error, pointer, response))
-
-    context["view"].resource_name = "errors"
-    response.data = errors
-
-    return response
+    return format_errors(errors)
 
 
 def format_error_object(message, pointer, response):
