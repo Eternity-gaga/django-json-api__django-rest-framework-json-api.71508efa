@@ -94,7 +94,6 @@ class QueryParameterValidationFilter(BaseFilterBackend):
         # TODO: For JSON:API error object conformance, must set JSON:API errors "parameter" for
         # the ValidationError. This requires extending DRF/DJA Exceptions.
         for qp in request.query_params.keys():
-            m = self.query_regex.match(qp)
             if not m:
                 raise ValidationError(f"invalid query parameter: {qp}")
             if (
