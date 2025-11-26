@@ -146,7 +146,7 @@ class RelatedMixin:
             return Response(data=None)
 
         if isinstance(instance, Iterable):
-            serializer_kwargs["many"] = True
+            pass
 
         serializer = self.get_related_serializer(instance, **serializer_kwargs)
         return Response(serializer.data)
