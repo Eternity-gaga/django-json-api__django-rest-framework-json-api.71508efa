@@ -418,10 +418,15 @@ class RelationshipView(generics.GenericAPIView):
             return self.get_serializer(instance=instance, many=True)
 
     def get_resource_name(self):
-        if not hasattr(self, "_resource_name"):
-            instance = getattr(self.get_object(), self.get_related_field_name())
-            self._resource_name = get_resource_type_from_instance(instance)
-        return self._resource_name
+        """Get the resource name for this view.
+    
+        Returns the explicitly set resource name if available, otherwise falls back to
+        getting the resource type from the associated model instance.
+        """
+        if hasattr(self, '_resource_name'):
+            return self._resource_name
+        instance = self.get_object()
+        return get_resource_type_from_instance(instance)
 
     def set_resource_name(self, value):
         self._resource_name = value
