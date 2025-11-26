@@ -198,9 +198,11 @@ class EntryDRFSerializers(drf_serilazers.ModelSerializer):
 
 
 class AuthorTypeSerializer(serializers.ModelSerializer):
+
+
     class Meta:
         model = AuthorType
-        fields = ("name",)
+        fields = 'name',
 
 
 class AuthorBioSerializer(serializers.ModelSerializer):
