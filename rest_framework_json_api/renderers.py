@@ -649,29 +649,35 @@ class BrowsableAPIRenderer(renderers.BrowsableAPIRenderer):
         return context
 
     @classmethod
-    def _get_included_serializers(cls, serializer, prefix="", already_seen=None):
-        if not already_seen:
+    def _get_included_serializers(cls, serializer, prefix='', already_seen=None):
+        """Recursively get all included serializers for the browsable API includes form."""
+        if already_seen is None:
             already_seen = set()
-
-        if serializer in already_seen:
+    
+        included_serializers = getattr(serializer, 'included_serializers', {})
+        if not included_serializers:
             return []
-
-        included_serializers = []
-        already_seen.add(serializer)
-
-        for include, included_serializer in getattr(
-            serializer, "included_serializers", dict()
-        ).items():
-            included_serializers.append(f"{prefix}{include}")
-            included_serializers.extend(
-                cls._get_included_serializers(
-                    included_serializer,
-                    f"{prefix}{include}.",
-                    already_seen=already_seen,
-                )
+    
+        results = []
+        for field_name, serializer_class in included_serializers.items():
+            full_path = f"{prefix}.{field_name}" if prefix else field_name
+        
+            if full_path in already_seen:
+                continue
+            already_seen.add(full_path)
+        
+            results.append(full_path)
+        
+            # Recursively process nested included serializers
+            nested_serializer = serializer_class()
+            nested_results = cls._get_included_serializers(
+                nested_serializer,
+                full_path,
+                already_seen
             )
-
-        return included_serializers
+            results.extend(nested_results)
+    
+        return sorted(results)
 
     def get_includes_form(self, view):
         try:
