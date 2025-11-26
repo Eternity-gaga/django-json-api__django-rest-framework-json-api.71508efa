@@ -204,7 +204,8 @@ class LazySerializersDict(Mapping):
         return len(self.serializers)
 
     def __repr__(self):
-        return dict.__repr__(self.serializers)
+        """Return a string representation of the LazySerializersDict."""
+        return f"<{self.__class__.__name__} parent={self.parent!r} serializers={self.serializers!r}>"
 
 
 class SerializerMetaclass(SerializerMetaclass):
