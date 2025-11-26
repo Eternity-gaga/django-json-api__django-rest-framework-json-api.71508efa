@@ -186,8 +186,13 @@ class RelatedMixin:
         return parent_serializer_class
 
     def get_related_field_name(self):
-        field_name = self.kwargs["related_field"]
-        return undo_format_link_segment(field_name)
+        """TODO: Implement this function"""
+        field_name = self.kwargs['related_field']
+        field_name = undo_format_link_segment(field_name)
+
+        if hasattr(self, 'field_name_mapping') and field_name in self.field_name_mapping:
+            return self.field_name_mapping[field_name]
+        return field_name
 
     def get_related_instance(self):
         parent_obj = self.get_object()
