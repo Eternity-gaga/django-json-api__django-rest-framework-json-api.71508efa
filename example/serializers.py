@@ -332,12 +332,11 @@ class CommentSerializer(serializers.ModelSerializer):
 
 
 class ProjectTypeSerializer(serializers.ModelSerializer):
+
+
     class Meta:
         model = ProjectType
-        fields = (
-            "name",
-            "url",
-        )
+        fields = 'name', 'url'
 
 
 class BaseProjectSerializer(serializers.ModelSerializer):
