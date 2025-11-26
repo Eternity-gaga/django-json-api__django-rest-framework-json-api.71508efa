@@ -64,11 +64,8 @@ class JSONParser(parsers.JSONParser):
         it reads the `meta` content in the request body and returns it in a dictionary with
         a `_meta` top level key.
         """
-        metadata = result.get("meta")
-        if metadata:
-            return {"_meta": metadata}
-        else:
-            return {}
+        meta = result.get('meta', {})
+        return {'_meta': meta} if meta else {}
 
     def parse_data(self, result, parser_context):
         """
