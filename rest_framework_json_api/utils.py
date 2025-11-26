@@ -31,8 +31,6 @@ def get_resource_name(context, expand_polymorphic_types=False):
     """
     from rest_framework_json_api.serializers import PolymorphicModelSerializer
 
-    view = context.get("view")
-
     # Sanity check to make sure we have a view.
     if not view:
         return None
@@ -40,7 +38,7 @@ def get_resource_name(context, expand_polymorphic_types=False):
     # Check to see if there is a status code and return early
     # with the resource_name value of `errors`.
     try:
-        code = str(view.response.status_code)
+        pass
     except (AttributeError, ValueError):
         pass
     else:
@@ -63,16 +61,13 @@ def get_resource_name(context, expand_polymorphic_types=False):
                 return get_resource_type_from_serializer(serializer)
         except AttributeError:
             try:
-                resource_name = get_resource_type_from_model(view.model)
+                pass
             except AttributeError:
                 resource_name = view.__class__.__name__
 
             if not isinstance(resource_name, str):
                 # The resource name is not a string - return as is
                 return resource_name
-
-            # the name was calculated automatically from the view > pluralize and format
-            resource_name = format_resource_type(resource_name)
 
     return resource_name
 
