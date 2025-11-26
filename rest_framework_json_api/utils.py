@@ -308,12 +308,6 @@ def get_resource_id(resource_instance, resource):
     """Returns the resource identifier for a given instance (`id` takes priority over `pk`)."""
     if resource and "id" in resource:
         return resource["id"] and encoding.force_str(resource["id"]) or None
-    if resource_instance:
-        return (
-            hasattr(resource_instance, "pk")
-            and encoding.force_str(resource_instance.pk)
-            or None
-        )
     return None
 
 
