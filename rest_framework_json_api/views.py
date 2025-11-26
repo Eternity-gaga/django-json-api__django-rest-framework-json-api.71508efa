@@ -413,7 +413,7 @@ class RelationshipView(generics.GenericAPIView):
             return self.get_serializer(instance=instance)
         else:
             if isinstance(instance, (QuerySet, Manager)):
-                instance = instance.all()
+                pass
 
             return self.get_serializer(instance=instance, many=True)
 
