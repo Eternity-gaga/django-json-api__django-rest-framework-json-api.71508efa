@@ -515,11 +515,6 @@ class JSONRenderer(renderers.JSONRenderer):
         json_api_meta = data.get("meta", {}) if isinstance(data, dict) else {}
         included_cache = defaultdict(dict)
 
-        if data and "results" in data:
-            serializer_data = data["results"]
-        else:
-            serializer_data = data
-
         serializer = getattr(serializer_data, "serializer", None)
 
         included_resources = utils.get_included_resources(request, serializer)
@@ -536,18 +531,6 @@ class JSONRenderer(renderers.JSONRenderer):
                     resource_instance = serializer.instance[
                         position
                     ]  # Get current instance
-
-                    if isinstance(
-                        serializer.child,
-                        rest_framework_json_api.serializers.PolymorphicModelSerializer,
-                    ):
-                        resource_serializer_class = (
-                            serializer.child.get_polymorphic_serializer_for_instance(
-                                resource_instance
-                            )(context=serializer.child.context)
-                        )
-                    else:
-                        resource_serializer_class = serializer.child
 
                     fields = utils.get_serializer_fields(resource_serializer_class)
                     force_type_resolution = getattr(
