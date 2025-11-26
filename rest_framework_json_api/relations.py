@@ -270,17 +270,6 @@ class ResourceRelatedField(HyperlinkedMixin, PrimaryKeyRelatedField):
         field_name = self.field_name or self.parent.field_name
         parent = self.get_parent_serializer()
 
-        if parent is not None:
-            # accept both singular and plural versions of field_name
-            field_names = [
-                inflection.singularize(field_name),
-                inflection.pluralize(field_name),
-            ]
-            includes = getattr(parent, "included_serializers", dict())
-            for field in field_names:
-                if field in includes.keys():
-                    return get_resource_type_from_serializer(includes[field])
-
         return None
 
     def get_parent_serializer(self):
