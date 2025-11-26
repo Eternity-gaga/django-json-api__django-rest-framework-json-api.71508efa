@@ -409,13 +409,13 @@ class RelationshipView(generics.GenericAPIView):
         return field_name
 
     def _instantiate_serializer(self, instance):
-        if isinstance(instance, Model) or instance is None:
-            return self.get_serializer(instance=instance)
-        else:
-            if isinstance(instance, (QuerySet, Manager)):
-                instance = instance.all()
-
-            return self.get_serializer(instance=instance, many=True)
+        """Instantiate and return the serializer for the given related instance"""
+        many = isinstance(instance, (QuerySet, Manager))
+        return self.get_serializer_class()(
+            instance,
+            many=many,
+            context=self.get_serializer_context()
+        )
 
     def get_resource_name(self):
         if not hasattr(self, "_resource_name"):
