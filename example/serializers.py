@@ -347,9 +347,11 @@ class BaseProjectSerializer(serializers.ModelSerializer):
 
 
 class ArtProjectSerializer(BaseProjectSerializer):
+
+
     class Meta:
         model = ArtProject
-        exclude = ("polymorphic_ctype",)
+        exclude = 'polymorphic_ctype',
 
 
 class ResearchProjectSerializer(BaseProjectSerializer):
