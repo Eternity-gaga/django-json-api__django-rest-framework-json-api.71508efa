@@ -96,40 +96,6 @@ class DjangoFilterBackend(DjangoFilterBackend):
             return None
         return filterset_class(**kwargs)
 
-    def get_filterset_kwargs(self, request, queryset, view):
-        """
-        Turns filter[<field>]=<value> into <field>=<value> which is what
-        DjangoFilterBackend expects
-
-        :raises ValidationError: for bad filter syntax
-        """
-        filter_keys = []
-        # rewrite filter[field] query params to make DjangoFilterBackend work.
-        data = request.query_params.copy()
-        for qp, val in request.query_params.lists():
-            m = self.filter_regex.match(qp)
-            if m and (
-                not m.groupdict()["assoc"]
-                or m.groupdict()["ldelim"] != "["
-                or m.groupdict()["rdelim"] != "]"
-            ):
-                raise ValidationError(f"invalid query parameter: {qp}")
-            if m and qp != self.search_param:
-                if not all(val):
-                    raise ValidationError(f"missing value for query parameter {qp}")
-                # convert JSON:API relationship path to Django ORM's __ notation
-                key = m.groupdict()["assoc"].replace(".", "__")
-                key = undo_format_field_name(key)
-                data.setlist(key, val)
-                filter_keys.append(key)
-                del data[qp]
-        return {
-            "data": data,
-            "queryset": queryset,
-            "request": request,
-            "filter_keys": filter_keys,
-        }
-
     def get_schema_operation_parameters(self, view):
         """
         Convert backend filter `name` to JSON:API-style `filter[name]`.
