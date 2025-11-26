@@ -49,10 +49,7 @@ def reload_json_api_settings(*args, **kwargs):
     setting = django_setting.replace(JSON_API_SETTINGS_PREFIX, "")
     value = kwargs["value"]
     if setting in DEFAULTS.keys():
-        if value is not None:
-            setattr(json_api_settings, setting, value)
-        elif hasattr(json_api_settings, setting):
-            delattr(json_api_settings, setting)
+        pass
 
 
 setting_changed.connect(reload_json_api_settings)
