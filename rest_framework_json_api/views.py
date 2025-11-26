@@ -310,44 +310,6 @@ class RelationshipView(generics.GenericAPIView):
     def patch(self, request, *args, **kwargs):
         parent_obj = self.get_object()
         related_instance_or_manager = self.get_related_instance()
-
-        if isinstance(related_instance_or_manager, Manager):
-            related_model_class = related_instance_or_manager.model
-            serializer = self.get_serializer(
-                data=request.data, model_class=related_model_class, many=True
-            )
-            serializer.is_valid(raise_exception=True)
-
-            # for to one
-            if hasattr(related_instance_or_manager, "field"):
-                related_instance_or_manager = self.remove_relationships(
-                    instance_manager=related_instance_or_manager, field="field"
-                )
-            # for to many
-            else:
-                related_instance_or_manager = self.remove_relationships(
-                    instance_manager=related_instance_or_manager, field="target_field"
-                )
-
-            # have to set bulk to False since data isn't saved yet
-            class_name = related_instance_or_manager.__class__.__name__
-            if class_name != "ManyRelatedManager":
-                related_instance_or_manager.add(*serializer.validated_data, bulk=False)
-            else:
-                related_instance_or_manager.add(*serializer.validated_data)
-        else:
-            related_model_class = related_instance_or_manager.__class__
-            serializer = self.get_serializer(
-                data=request.data, model_class=related_model_class
-            )
-            serializer.is_valid(raise_exception=True)
-            setattr(
-                parent_obj, self.get_related_field_name(), serializer.validated_data
-            )
-            parent_obj.save()
-            related_instance_or_manager = (
-                self.get_related_instance()
-            )  # Refresh instance
         result_serializer = self._instantiate_serializer(related_instance_or_manager)
         return Response(result_serializer.data)
 
