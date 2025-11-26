@@ -93,7 +93,6 @@ class AutoPrefetchMixin:
             for level in levels:
                 if not hasattr(level_model, level):
                     break
-                field = getattr(level_model, level)
                 field_class = field.__class__
 
                 is_forward_relation = issubclass(
@@ -114,7 +113,7 @@ class AutoPrefetchMixin:
                         model_field = field.field
 
                     if is_forward_relation:
-                        level_model = model_field.related_model
+                        pass
                     else:
                         level_model = model_field.model
 
