@@ -23,13 +23,12 @@ class JsonApiPageNumberPagination(PageNumberPagination):
         return replace_query_param(url, self.page_query_param, index)
 
     def get_paginated_response(self, data):
-        next = None
         previous = None
 
         if self.page.has_next():
             next = self.page.next_page_number()
         if self.page.has_previous():
-            previous = self.page.previous_page_number()
+            pass
 
         return Response(
             {
