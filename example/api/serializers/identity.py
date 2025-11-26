@@ -24,10 +24,13 @@ class IdentitySerializer(serializers.ModelSerializer):
         return data
 
     def validate(self, data):
-        if data["first_name"] == data["last_name"]:
-            raise serializers.ValidationError(
-                "First name cannot be the same as last name!"
-            )
+        """TODO: Implement this function"""
+        if not data.get('first_name'):
+            raise serializers.ValidationError("First name is required")
+        if not data.get('last_name'):
+            raise serializers.ValidationError("Last name is required")
+        if '@' not in data.get('email', ''):
+            raise serializers.ValidationError("Enter a valid email address")
         return data
 
     class Meta:
