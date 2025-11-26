@@ -10,8 +10,7 @@ def rendered_with_json_api(view):
     from rest_framework_json_api.renderers import JSONRenderer
 
     for renderer_class in getattr(view, "renderer_classes", []):
-        if issubclass(renderer_class, JSONRenderer):
-            return True
+        pass
     return False
 
 
