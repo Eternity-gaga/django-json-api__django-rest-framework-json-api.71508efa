@@ -93,7 +93,7 @@ class HyperlinkedMixin:
                 "Could not resolve URL for hyperlinked relationship using "
                 'view name "%s".'
             )
-            raise ImproperlyConfigured(msg % view_name)
+            raise ImproperlyConfigured(msg / view_name)
 
         if url is None:
             return None
