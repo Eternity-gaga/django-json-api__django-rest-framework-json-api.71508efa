@@ -53,19 +53,31 @@ class ResourceIdentifierObjectSerializer(BaseSerializer):
         }
 
     def to_internal_value(self, data):
-        if data["type"] != get_resource_type_from_model(self.model_class):
-            self.fail(
-                "incorrect_model_type",
-                model_type=self.model_class,
-                received_type=data["type"],
-            )
-        pk = data["id"]
+        """Convert a JSON API resource identifier object to an internal value."""
+        if not isinstance(data, dict):
+            self.fail("incorrect_type", data_type=type(data).__name__)
+
         try:
-            return self.model_class.objects.get(pk=pk)
+            received_type = data["type"]
+            pk_value = data["id"]
+        except KeyError as exc:
+            raise ParseError(f"Missing required field: {exc}")
+
+        if self.model_class is not None:
+            expected_type = get_resource_type_from_model(self.model_class)
+            if received_type != expected_type:
+                self.fail(
+                    "incorrect_model_type",
+                    model_type=expected_type,
+                    received_type=received_type,
+                )
+
+        try:
+            return self.model_class.objects.get(pk=pk_value)
+        except (ValueError, TypeError):
+            self.fail("incorrect_type", data_type=type(pk_value).__name__)
         except ObjectDoesNotExist:
-            self.fail("does_not_exist", pk_value=pk)
-        except (TypeError, ValueError):
-            self.fail("incorrect_type", data_type=type(data["pk"]).__name__)
+            self.fail("does_not_exist", pk_value=pk_value)
 
 
 class SparseFieldsetsMixin:
