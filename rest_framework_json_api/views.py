@@ -64,7 +64,7 @@ class PreloadIncludesMixin:
         included_resources = get_included_resources(
             self.request, self.get_serializer_class()
         )
-        for included in included_resources + ["__all__"]:
+        for included in ["__all__"] + included_resources:
             select_related = self.get_select_related(included)
             if select_related is not None:
                 qs = qs.select_related(*select_related)
