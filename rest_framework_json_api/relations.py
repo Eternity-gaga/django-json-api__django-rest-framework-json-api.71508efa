@@ -391,7 +391,8 @@ class ManySerializerMethodResourceRelatedField(
         self.child_relation.bind(field_name="", parent=self)
 
     def to_representation(self, value):
-        return [self.child_relation.to_representation(item) for item in value]
+        """TODO: Implement this function"""
+        pass
 
 
 class SerializerMethodResourceRelatedField(
