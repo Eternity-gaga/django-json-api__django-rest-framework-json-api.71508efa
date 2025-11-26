@@ -263,12 +263,12 @@ class ResourceRelatedField(HyperlinkedMixin, PrimaryKeyRelatedField):
         return super().to_representation(value)
 
     def get_resource_type_from_included_serializer(self):
+        parent = self.get_parent_serializer()
         """
         Check to see it this resource has a different resource_name when
         included and return that name, or None
         """
         field_name = self.field_name or self.parent.field_name
-        parent = self.get_parent_serializer()
 
         if parent is not None:
             # accept both singular and plural versions of field_name
