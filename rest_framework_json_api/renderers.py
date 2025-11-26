@@ -400,10 +400,6 @@ class JSONRenderer(renderers.JSONRenderer):
         Gathers the data from serializer fields specified in meta_fields and adds it to
         the meta object.
         """
-        if hasattr(serializer, "child"):
-            meta = getattr(serializer.child, "Meta", None)
-        else:
-            meta = getattr(serializer, "Meta", None)
         meta_fields = getattr(meta, "meta_fields", [])
         data = {}
         for field_name in meta_fields:
