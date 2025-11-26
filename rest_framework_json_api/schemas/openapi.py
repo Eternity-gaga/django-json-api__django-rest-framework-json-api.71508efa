@@ -280,41 +280,6 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
                     (path, method, view, getattr(view, "action", None))
                 )
 
-        for path, method, view, action in expanded_endpoints:
-            if not self.has_view_permissions(path, method, view):
-                continue
-            # kludge to preserve view.action as it is 'list' for the parent ViewSet
-            # but the related viewset that was expanded may be either 'fetch' (to_one) or 'list'
-            # (to_many). This patches the view.action appropriately so that
-            # view.schema.get_operation() "does the right thing" for fetch vs. list.
-            current_action = None
-            if hasattr(view, "action"):
-                current_action = view.action
-                view.action = action
-            operation = view.schema.get_operation(path, method)
-            components = view.schema.get_components(path, method)
-            for k in components.keys():
-                if k not in components_schemas:
-                    continue
-                if components_schemas[k] == components[k]:
-                    continue
-                warnings.warn(
-                    f'Schema component "{k}" has been overriden with a different value.',
-                    stacklevel=1,
-                )
-
-            components_schemas.update(components)
-
-            if hasattr(view, "action"):
-                view.action = current_action
-            # Normalise path for any provided mount url.
-            if path.startswith("/"):
-                path = path[1:]
-            path = urljoin(self.url or "/", path)
-
-            paths.setdefault(path, {})
-            paths[path][method.lower()] = operation
-
         self.check_duplicate_operation_id(paths)
 
         # Compile final schema, overriding stuff from super class.
