@@ -381,11 +381,21 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
         return None
 
     def _field_is_one_or_many(self, field, view):
+        """Determine if a field represents a to-one ('fetch') or to-many ('list') relationship.
+    
+        Args:
+            field: The field name to check
+            view: The view containing the serializer
+        
+        Returns:
+            str: Either 'fetch' for to-one relationships or 'list' for to-many relationships
+        """
         serializer = view.get_serializer()
-        if isinstance(serializer.fields[field], ManyRelatedField):
-            return "list"
-        else:
-            return "fetch"
+        field_obj = serializer.fields.get(field)
+    
+        if isinstance(field_obj, (ManyRelatedField, ManySerializerMethodResourceRelatedField)):
+            return 'list'
+        return 'fetch'
 
 
 class AutoSchema(drf_openapi.AutoSchema):
