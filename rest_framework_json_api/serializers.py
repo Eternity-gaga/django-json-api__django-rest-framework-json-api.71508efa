@@ -307,15 +307,17 @@ class ModelSerializer(
         We override the parent to omit explicity defined meta fields (such
         as SerializerMethodFields) from the list of declared fields
         """
-        meta_fields = getattr(self.Meta, "meta_fields", [])
-
-        declared = {}
-        for field_name in set(declared_fields.keys()):
-            field = declared_fields[field_name]
-            if field_name not in meta_fields:
-                declared[field_name] = field
-        fields = super().get_field_names(declared, info)
-        return list(fields) + list(getattr(self.Meta, "meta_fields", list()))
+        """TODO: Implement this function"""
+        field_names = super().get_field_names(declared_fields, info)
+    
+        # Filter out SerializerMethodField instances from declared fields
+        filtered_fields = [
+            field_name for field_name, field in declared_fields.items()
+            if not isinstance(field, SerializerMethodField)
+        ]
+    
+        # Combine with the default field names
+        return list(field_names) + filtered_fields
 
 
 class PolymorphicSerializerMetaclass(SerializerMetaclass):
