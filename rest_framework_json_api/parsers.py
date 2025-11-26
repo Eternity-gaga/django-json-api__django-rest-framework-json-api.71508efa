@@ -35,6 +35,29 @@ class JSONParser(parsers.JSONParser):
     media_type = "application/vnd.api+json"
     renderer_class = renderers.JSONRenderer
 
+    def parse(self, stream, media_type=None, parser_context=None):
+        """
+        Parses the incoming bytestream as JSON and returns the resulting data
+        """
+        result = super().parse(
+            stream, media_type=media_type, parser_context=parser_context
+        )
+
+        return self.parse_data(result, parser_context)
+
+    @staticmethod
+    def parse_metadata(result):
+        """
+        Returns a dictionary which will be merged into parsed data of the request. By default,
+        it reads the `meta` content in the request body and returns it in a dictionary with
+        a `_meta` top level key.
+        """
+        metadata = result.get("meta")
+        if metadata:
+            return {"_meta": metadata}
+        else:
+            return {}
+
     @staticmethod
     def parse_attributes(data):
         attributes = data.get("attributes") or dict()
@@ -56,19 +79,6 @@ class JSONParser(parsers.JSONParser):
                     relation for relation in field_data
                 )
         return parsed_relationships
-
-    @staticmethod
-    def parse_metadata(result):
-        """
-        Returns a dictionary which will be merged into parsed data of the request. By default,
-        it reads the `meta` content in the request body and returns it in a dictionary with
-        a `_meta` top level key.
-        """
-        metadata = result.get("meta")
-        if metadata:
-            return {"_meta": metadata}
-        else:
-            return {}
 
     def parse_data(self, result, parser_context):
         """
@@ -163,13 +173,3 @@ class JSONParser(parsers.JSONParser):
         parsed_data.update(self.parse_relationships(data))
         parsed_data.update(self.parse_metadata(result))
         return parsed_data
-
-    def parse(self, stream, media_type=None, parser_context=None):
-        """
-        Parses the incoming bytestream as JSON and returns the resulting data
-        """
-        result = super().parse(
-            stream, media_type=media_type, parser_context=parser_context
-        )
-
-        return self.parse_data(result, parser_context)
