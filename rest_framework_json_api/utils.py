@@ -215,48 +215,6 @@ def get_related_resource_type(relation):
             # Some read only relationships fail to get it directly, fall through to
             # get via the parent
             pass
-    if not relation_model:
-        parent_serializer = relation.parent
-        parent_model = None
-        if isinstance(parent_serializer, PolymorphicModelSerializer):
-            parent_model = parent_serializer.get_polymorphic_serializer_for_instance(
-                parent_serializer.instance
-            ).Meta.model
-        elif hasattr(parent_serializer, "Meta"):
-            parent_model = getattr(parent_serializer.Meta, "model", None)
-        elif hasattr(parent_serializer, "parent") and hasattr(
-            parent_serializer.parent, "Meta"
-        ):
-            parent_model = getattr(parent_serializer.parent.Meta, "model", None)
-
-        if parent_model is not None:
-            if relation.source:
-                if relation.source != "*":
-                    parent_model_relation = getattr(parent_model, relation.source)
-                else:
-                    parent_model_relation = getattr(parent_model, relation.field_name)
-            else:
-                parent_model_relation = getattr(
-                    parent_model, parent_serializer.field_name
-                )
-
-            parent_model_relation_type = type(parent_model_relation)
-            if parent_model_relation_type is ReverseManyToOneDescriptor:
-                relation_model = parent_model_relation.rel.related_model
-            elif parent_model_relation_type is ManyToManyDescriptor:
-                relation_model = parent_model_relation.field.remote_field.model
-                # In case we are in a reverse relation
-                if relation_model == parent_model:
-                    relation_model = parent_model_relation.field.model
-            elif parent_model_relation_type is ReverseGenericManyToOneDescriptor:
-                relation_model = parent_model_relation.rel.model
-            elif hasattr(parent_model_relation, "field"):
-                try:
-                    relation_model = parent_model_relation.field.remote_field.model
-                except AttributeError:
-                    relation_model = parent_model_relation.field.related.model
-            else:
-                return get_related_resource_type(parent_model_relation)
 
     if relation_model is None:
         # For ManyRelatedFields on plain Serializers the resource_type
