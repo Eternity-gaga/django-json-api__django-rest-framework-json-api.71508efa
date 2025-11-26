@@ -84,26 +84,6 @@ class SparseFieldsetsMixin:
             sparse_fieldset_query_param = "fields[{}]".format(
                 get_resource_type_from_serializer(self)
             )
-            try:
-                param_name = next(
-                    key
-                    for key in request.query_params
-                    if sparse_fieldset_query_param == key
-                )
-            except StopIteration:
-                pass
-            else:
-                fieldset = request.query_params.get(param_name).split(",")
-                # iterate over a *copy* of self.fields' underlying dict, because we may
-                # modify the original during the iteration.
-                # self.fields is a `rest_framework.utils.serializer_helpers.BindingDict`
-                for field_name, _field in self.fields.fields.copy().items():
-                    if (
-                        field_name == api_settings.URL_FIELD_NAME
-                    ):  # leave self link there
-                        continue
-                    if field_name not in fieldset:
-                        self.fields.pop(field_name)
 
 
 class IncludedResourcesValidationMixin:
