@@ -415,7 +415,6 @@ class JSONRenderer(renderers.JSONRenderer):
         """
         Calls a `get_root_meta` function on a serializer, if it exists.
         """
-        many = False
         if hasattr(serializer, "child"):
             many = True
             serializer = serializer.child
