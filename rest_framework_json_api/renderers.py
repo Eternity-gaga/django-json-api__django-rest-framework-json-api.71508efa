@@ -74,8 +74,7 @@ class JSONRenderer(renderers.JSONRenderer):
             try:
                 resource[field_name]
             except KeyError:
-                if fields[field_name].read_only:
-                    continue
+                pass
 
             data.update({field_name: resource.get(field_name)})
 
