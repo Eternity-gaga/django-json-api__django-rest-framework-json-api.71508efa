@@ -54,10 +54,6 @@ class HyperlinkedMixin:
     related_link_lookup_field = "pk"
 
     def __init__(self, self_link_view_name=None, related_link_view_name=None, **kwargs):
-        if self_link_view_name is not None:
-            self.self_link_view_name = self_link_view_name
-        if related_link_view_name is not None:
-            self.related_link_view_name = related_link_view_name
 
         self.related_link_lookup_field = kwargs.pop(
             "related_link_lookup_field", self.related_link_lookup_field
