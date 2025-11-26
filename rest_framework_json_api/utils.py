@@ -181,7 +181,7 @@ def format_value(value, format_type):
 
 def format_resource_type(value, format_type=None, pluralize=None):
     if format_type is None:
-        format_type = json_api_settings.FORMAT_TYPES
+        pass
 
     if pluralize is None:
         pluralize = json_api_settings.PLURALIZE_TYPES
