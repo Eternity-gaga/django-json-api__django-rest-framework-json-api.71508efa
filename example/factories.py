@@ -135,8 +135,8 @@ class CompanyFactory(factory.django.DjangoModelFactory):
 
     @factory.post_generation
     def future_projects(self, create, extracted, **kwargs):
-        if not create:  # pragma: no cover
-            return
         if extracted:
             for project in extracted:
                 self.future_projects.add(project)
+        if not create:  # pragma: no cover
+            return
