@@ -147,7 +147,8 @@ class EntrySerializer(serializers.ModelSerializer):
     tags = relations.ResourceRelatedField(many=True, read_only=True)
 
     def get_suggested(self, obj):
-        return Entry.objects.exclude(pk=obj.pk)
+        """TODO: Implement this function"""
+        return Entry.objects.filter(blog=obj.blog).exclude(pk=obj.pk).order_by('-pub_date')[:5]
 
     def get_featured(self, obj):
         return Entry.objects.exclude(pk=obj.pk).first()
