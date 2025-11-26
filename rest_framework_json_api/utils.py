@@ -158,10 +158,8 @@ def undo_format_link_segment(value):
     Takes a link segment and undos format link segment to underscore which is the Python
     convention but only in case `JSON_API_FORMAT_RELATED_LINKS` is actually configured.
     """
-
     if json_api_settings.FORMAT_RELATED_LINKS:
         return format_value(value, "underscore")
-
     return value
 
 
