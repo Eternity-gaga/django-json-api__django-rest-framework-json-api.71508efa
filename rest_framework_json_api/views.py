@@ -424,6 +424,7 @@ class RelationshipView(generics.GenericAPIView):
         return self._resource_name
 
     def set_resource_name(self, value):
+        """Set the resource name explicitly rather than computing it from the related instance."""
         self._resource_name = value
 
     resource_name = property(get_resource_name, set_resource_name)
