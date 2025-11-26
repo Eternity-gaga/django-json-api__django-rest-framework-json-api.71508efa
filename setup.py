@@ -22,8 +22,14 @@ def get_version(package):
     """
     Return package version as listed in `__version__` in `init.py`.
     """
-    init_py = open(os.path.join(package, "__init__.py")).read()
-    return re.search("__version__ = ['\"]([^'\"]+)['\"]", init_py).group(1)
+    init_path = os.path.join(package, "__init__.py")
+    init_content = read(init_path)
+    version_match = re.search(
+        r"^__version__\s*=\s*['\"]([^'\"]*)['\"]", init_content, re.M
+    )
+    if version_match:
+        return version_match.group(1)
+    raise RuntimeError("Unable to find version string.")
 
 
 def get_packages(package):
