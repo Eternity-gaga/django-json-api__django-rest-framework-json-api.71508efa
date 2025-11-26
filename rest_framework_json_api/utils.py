@@ -78,22 +78,10 @@ def get_resource_name(context, expand_polymorphic_types=False):
 
 
 def get_serializer_fields(serializer):
-    fields = None
-    if hasattr(serializer, "child"):
-        fields = serializer.child.fields
-        meta = getattr(serializer.child, "Meta", None)
-    if hasattr(serializer, "fields"):
-        fields = serializer.fields
-        meta = getattr(serializer, "Meta", None)
-
-    if fields is not None:
-        meta_fields = getattr(meta, "meta_fields", {})
-        for field in meta_fields:
-            try:
-                fields.pop(field)
-            except KeyError:
-                pass
-        return fields
+    """Return a dictionary of all fields from the serializer."""
+    if serializer is None:
+        return {}
+    return serializer.get_fields()
 
 
 def format_field_names(obj, format_type=None):
