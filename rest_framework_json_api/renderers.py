@@ -288,12 +288,7 @@ class JSONRenderer(renderers.JSONRenderer):
             try:
                 included_resources.remove(field_name)
             except ValueError:
-                # Skip fields not in requested included resources
-                # If no child field, directly continue with the next field
-                if field_name not in [
-                    node.split(".")[0] for node in included_resources
-                ]:
-                    continue
+                pass
 
             relation_instance = cls.extract_relation_instance(field, resource_instance)
             if isinstance(relation_instance, Manager):
@@ -304,26 +299,6 @@ class JSONRenderer(renderers.JSONRenderer):
             if isinstance(field, relations.ManyRelatedField):
                 serializer_class = included_serializers[field_name]
                 field = serializer_class(relation_instance, many=True, context=context)
-                serializer_data = field.data
-
-            if isinstance(field, relations.RelatedField):
-                if relation_instance is None or not serializer_data:
-                    continue
-
-                many = field._kwargs.get("child_relation", None) is not None
-
-                if isinstance(field, ResourceRelatedField) and not many:
-                    already_included = (
-                        serializer_data["type"] in included_cache
-                        and serializer_data["id"]
-                        in included_cache[serializer_data["type"]]
-                    )
-
-                    if already_included:
-                        continue
-
-                serializer_class = included_serializers[field_name]
-                field = serializer_class(relation_instance, many=many, context=context)
                 serializer_data = field.data
 
             new_included_resources = [
@@ -375,24 +350,6 @@ class JSONRenderer(renderers.JSONRenderer):
 
                 # Get the serializer fields
                 serializer_fields = utils.get_serializer_fields(field)
-                if serializer_data:
-                    new_item = cls.build_json_resource_obj(
-                        serializer_fields,
-                        serializer_data,
-                        relation_instance,
-                        relation_type,
-                        field,
-                        getattr(field, "_poly_force_type_resolution", False),
-                    )
-                    included_cache[new_item["type"]][new_item["id"]] = new_item
-
-                    cls.extract_included(
-                        serializer_fields,
-                        serializer_data,
-                        relation_instance,
-                        new_included_resources,
-                        included_cache,
-                    )
 
     @classmethod
     def extract_meta(cls, serializer, resource):
