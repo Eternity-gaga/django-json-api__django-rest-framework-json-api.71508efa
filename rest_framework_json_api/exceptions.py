@@ -48,4 +48,4 @@ def exception_handler(exc, context):
 
 class Conflict(exceptions.APIException):
     status_code = status.HTTP_409_CONFLICT
-    default_detail = _("Conflict.")
+    default_detail = _('Conflict.')
