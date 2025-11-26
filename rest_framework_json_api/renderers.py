@@ -285,16 +285,6 @@ class JSONRenderer(renderers.JSONRenderer):
             if not utils.is_relationship_field(field):
                 continue
 
-            try:
-                included_resources.remove(field_name)
-            except ValueError:
-                # Skip fields not in requested included resources
-                # If no child field, directly continue with the next field
-                if field_name not in [
-                    node.split(".")[0] for node in included_resources
-                ]:
-                    continue
-
             relation_instance = cls.extract_relation_instance(field, resource_instance)
             if isinstance(relation_instance, Manager):
                 relation_instance = relation_instance.all()
