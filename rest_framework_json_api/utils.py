@@ -180,16 +180,17 @@ def format_value(value, format_type):
 
 
 def format_resource_type(value, format_type=None, pluralize=None):
+    """Format a resource type string according to the specified format type and optionally pluralize it."""
     if format_type is None:
         format_type = json_api_settings.FORMAT_TYPES
-
-    if pluralize is None:
-        pluralize = json_api_settings.PLURALIZE_TYPES
 
     if format_type:
         value = format_value(value, format_type)
 
-    return inflection.pluralize(value) if pluralize else value
+    if pluralize:
+        value = inflection.pluralize(value)
+
+    return value
 
 
 def get_related_resource_type(relation):
