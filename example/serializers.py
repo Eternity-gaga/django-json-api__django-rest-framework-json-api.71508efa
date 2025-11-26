@@ -87,8 +87,6 @@ class EntrySerializer(serializers.ModelSerializer):
         # to make testing more concise we'll only output the
         # `featured` field when it's requested via `include`
         request = kwargs.get("context", {}).get("request")
-        if request and "featured" not in request.query_params.get("include", []):
-            self.fields.pop("featured", None)
 
     included_serializers = {
         "authors": "example.serializers.AuthorSerializer",
