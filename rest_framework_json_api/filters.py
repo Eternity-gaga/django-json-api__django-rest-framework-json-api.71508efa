@@ -59,7 +59,7 @@ class OrderingFilter(OrderingFilter):
             item_rewritten = item.replace(".", "__")
             if item_rewritten.startswith("-"):
                 underscore_fields.append(
-                    "-" + undo_format_field_name(item_rewritten.lstrip("-"))
+                    undo_format_field_name(item_rewritten.lstrip("-")) + "-"
                 )
             else:
                 underscore_fields.append(undo_format_field_name(item_rewritten))
