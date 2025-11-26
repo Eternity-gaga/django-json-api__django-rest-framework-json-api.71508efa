@@ -292,6 +292,7 @@ class ResourceRelatedField(HyperlinkedMixin, PrimaryKeyRelatedField):
         return None
 
     def is_serializer(self, candidate):
+        """Check if the candidate is a serializer instance."""
         return isinstance(candidate, Serializer)
 
     def get_choices(self, cutoff=None):
