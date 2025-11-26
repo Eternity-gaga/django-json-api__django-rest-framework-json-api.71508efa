@@ -16,376 +16,187 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
     """
     Extend DRF's SchemaGenerator to implement JSON:API flavored generateschema command.
     """
-
-    #: These JSON:API component definitions are referenced by the generated OAS schema.
-    #: If you need to add more or change these static component definitions, extend this dict.
-    jsonapi_components = {
-        "schemas": {
-            "jsonapi": {
-                "type": "object",
-                "description": "The server's implementation",
-                "properties": {
-                    "version": {"type": "string"},
-                    "meta": {"$ref": "#/components/schemas/meta"},
-                },
-                "additionalProperties": False,
-            },
-            "resource": {
-                "type": "object",
-                "required": ["type", "id"],
-                "additionalProperties": False,
-                "properties": {
-                    "type": {"$ref": "#/components/schemas/type"},
-                    "id": {"$ref": "#/components/schemas/id"},
-                    "attributes": {
-                        "type": "object",
-                        # ...
-                    },
-                    "relationships": {
-                        "type": "object",
-                        # ...
-                    },
-                    "links": {"$ref": "#/components/schemas/links"},
-                    "meta": {"$ref": "#/components/schemas/meta"},
-                },
-            },
-            "link": {
-                "oneOf": [
-                    {
-                        "description": "a string containing the link's URL",
-                        "type": "string",
-                        "format": "uri-reference",
-                    },
-                    {
-                        "type": "object",
-                        "required": ["href"],
-                        "properties": {
-                            "href": {
-                                "description": "a string containing the link's URL",
-                                "type": "string",
-                                "format": "uri-reference",
-                            },
-                            "meta": {"$ref": "#/components/schemas/meta"},
-                        },
-                    },
-                ]
-            },
-            "links": {
-                "type": "object",
-                "additionalProperties": {"$ref": "#/components/schemas/link"},
-            },
-            "reltoone": {
-                "description": "a singular 'to-one' relationship",
-                "type": "object",
-                "properties": {
-                    "links": {"$ref": "#/components/schemas/relationshipLinks"},
-                    "data": {"$ref": "#/components/schemas/relationshipToOne"},
-                    "meta": {"$ref": "#/components/schemas/meta"},
-                },
-            },
-            "relationshipToOne": {
-                "description": "reference to other resource in a to-one relationship",
-                "anyOf": [
-                    {"$ref": "#/components/schemas/nulltype"},
-                    {"$ref": "#/components/schemas/linkage"},
-                ],
-            },
-            "reltomany": {
-                "description": "a multiple 'to-many' relationship",
-                "type": "object",
-                "properties": {
-                    "links": {"$ref": "#/components/schemas/relationshipLinks"},
-                    "data": {"$ref": "#/components/schemas/relationshipToMany"},
-                    "meta": {"$ref": "#/components/schemas/meta"},
-                },
-            },
-            "relationshipLinks": {
-                "description": "optional references to other resource objects",
-                "type": "object",
-                "additionalProperties": True,
-                "properties": {
-                    "self": {"$ref": "#/components/schemas/link"},
-                    "related": {"$ref": "#/components/schemas/link"},
-                },
-            },
-            "relationshipToMany": {
-                "description": "An array of objects each containing the "
-                "'type' and 'id' for to-many relationships",
-                "type": "array",
-                "items": {"$ref": "#/components/schemas/linkage"},
-                "uniqueItems": True,
-            },
-            # A RelationshipView uses a ResourceIdentifierObjectSerializer (hence the name
-            # ResourceIdentifierObject returned by get_component_name()) which serializes type
-            # and id. These can be lists or individual items depending on whether the
-            # relationship is toMany or toOne so offer both options since we are not iterating
-            # over all the possible {related_field}'s but rather rendering one path schema
-            # which may represent toMany and toOne relationships.
-            "ResourceIdentifierObject": {
-                "oneOf": [
-                    {"$ref": "#/components/schemas/relationshipToOne"},
-                    {"$ref": "#/components/schemas/relationshipToMany"},
-                ]
-            },
-            "linkage": {
-                "type": "object",
-                "description": "the 'type' and 'id'",
-                "required": ["type", "id"],
-                "properties": {
-                    "type": {"$ref": "#/components/schemas/type"},
-                    "id": {"$ref": "#/components/schemas/id"},
-                    "meta": {"$ref": "#/components/schemas/meta"},
-                },
-            },
-            "pagination": {
-                "type": "object",
-                "properties": {
-                    "first": {"$ref": "#/components/schemas/pageref"},
-                    "last": {"$ref": "#/components/schemas/pageref"},
-                    "prev": {"$ref": "#/components/schemas/pageref"},
-                    "next": {"$ref": "#/components/schemas/pageref"},
-                },
-            },
-            "pageref": {
-                "oneOf": [
-                    {"type": "string", "format": "uri-reference"},
-                    {"$ref": "#/components/schemas/nulltype"},
-                ]
-            },
-            "failure": {
-                "type": "object",
-                "required": ["errors"],
-                "properties": {
-                    "errors": {"$ref": "#/components/schemas/errors"},
-                    "meta": {"$ref": "#/components/schemas/meta"},
-                    "jsonapi": {"$ref": "#/components/schemas/jsonapi"},
-                    "links": {"$ref": "#/components/schemas/links"},
-                },
-            },
-            "errors": {
-                "type": "array",
-                "items": {"$ref": "#/components/schemas/error"},
-                "uniqueItems": True,
-            },
-            "error": {
-                "type": "object",
-                "additionalProperties": False,
-                "properties": {
-                    "id": {"type": "string"},
-                    "status": {"type": "string"},
-                    "links": {"$ref": "#/components/schemas/links"},
-                    "code": {"type": "string"},
-                    "title": {"type": "string"},
-                    "detail": {"type": "string"},
-                    "source": {
-                        "type": "object",
-                        "properties": {
-                            "pointer": {
-                                "type": "string",
-                                "description": (
-                                    "A [JSON Pointer](https://tools.ietf.org/html/rfc6901) "
-                                    "to the associated entity in the request document "
-                                    "[e.g. `/data` for a primary data object, or "
-                                    "`/data/attributes/title` for a specific attribute."
-                                ),
-                            },
-                            "parameter": {
-                                "type": "string",
-                                "description": "A string indicating which query parameter "
-                                "caused the error.",
-                            },
-                            "meta": {"$ref": "#/components/schemas/meta"},
-                        },
-                    },
-                },
-            },
-            "onlymeta": {
-                "additionalProperties": False,
-                "properties": {"meta": {"$ref": "#/components/schemas/meta"}},
-            },
-            "meta": {"type": "object", "additionalProperties": True},
-            "datum": {
-                "description": "singular item",
-                "properties": {"data": {"$ref": "#/components/schemas/resource"}},
-            },
-            "nulltype": {"type": "object", "nullable": True, "default": None},
-            "type": {
-                "type": "string",
-                "description": "The [type]"
-                "(https://jsonapi.org/format/#document-resource-object-identification) "
-                "member is used to describe resource objects that share common attributes "
-                "and relationships.",
-            },
-            "id": {
-                "type": "string",
-                "description": "Each resource object’s type and id pair MUST "
-                "[identify]"
-                "(https://jsonapi.org/format/#document-resource-object-identification) "
-                "a single, unique resource.",
-            },
-        },
-        "parameters": {
-            "include": {
-                "name": "include",
-                "in": "query",
-                "description": "[list of included related resources]"
-                "(https://jsonapi.org/format/#fetching-includes)",
-                "required": False,
-                "style": "form",
-                "schema": {"type": "string"},
-            },
-            # TODO: deepObject not well defined/supported:
-            #       https://github.com/OAI/OpenAPI-Specification/issues/1706
-            "fields": {
-                "name": "fields",
-                "in": "query",
-                "description": "[sparse fieldsets]"
-                "(https://jsonapi.org/format/#fetching-sparse-fieldsets).\n"
-                "Use fields[\\<typename\\>]=field1,field2,...,fieldN",
-                "required": False,
-                "style": "deepObject",
-                "schema": {
-                    "type": "object",
-                },
-                "explode": True,
-            },
-        },
-    }
+    jsonapi_components = {'schemas': {'jsonapi': {'type': 'object',
+        'description': "The server's implementation", 'properties': {
+        'version': {'type': 'string'}, 'meta': {'$ref':
+        '#/components/schemas/meta'}}, 'additionalProperties': False},
+        'resource': {'type': 'object', 'required': ['type', 'id'],
+        'additionalProperties': False, 'properties': {'type': {'$ref':
+        '#/components/schemas/type'}, 'id': {'$ref':
+        '#/components/schemas/id'}, 'attributes': {'type': 'object'},
+        'relationships': {'type': 'object'}, 'links': {'$ref':
+        '#/components/schemas/links'}, 'meta': {'$ref':
+        '#/components/schemas/meta'}}}, 'link': {'oneOf': [{'description':
+        "a string containing the link's URL", 'type': 'string', 'format':
+        'uri-reference'}, {'type': 'object', 'required': ['href'],
+        'properties': {'href': {'description':
+        "a string containing the link's URL", 'type': 'string', 'format':
+        'uri-reference'}, 'meta': {'$ref': '#/components/schemas/meta'}}}]},
+        'links': {'type': 'object', 'additionalProperties': {'$ref':
+        '#/components/schemas/link'}}, 'reltoone': {'description':
+        "a singular 'to-one' relationship", 'type': 'object', 'properties':
+        {'links': {'$ref': '#/components/schemas/relationshipLinks'},
+        'data': {'$ref': '#/components/schemas/relationshipToOne'}, 'meta':
+        {'$ref': '#/components/schemas/meta'}}}, 'relationshipToOne': {
+        'description':
+        'reference to other resource in a to-one relationship', 'anyOf': [{
+        '$ref': '#/components/schemas/nulltype'}, {'$ref':
+        '#/components/schemas/linkage'}]}, 'reltomany': {'description':
+        "a multiple 'to-many' relationship", 'type': 'object', 'properties':
+        {'links': {'$ref': '#/components/schemas/relationshipLinks'},
+        'data': {'$ref': '#/components/schemas/relationshipToMany'}, 'meta':
+        {'$ref': '#/components/schemas/meta'}}}, 'relationshipLinks': {
+        'description': 'optional references to other resource objects',
+        'type': 'object', 'additionalProperties': True, 'properties': {
+        'self': {'$ref': '#/components/schemas/link'}, 'related': {'$ref':
+        '#/components/schemas/link'}}}, 'relationshipToMany': {
+        'description':
+        "An array of objects each containing the 'type' and 'id' for to-many relationships"
+        , 'type': 'array', 'items': {'$ref': '#/components/schemas/linkage'
+        }, 'uniqueItems': True}, 'ResourceIdentifierObject': {'oneOf': [{
+        '$ref': '#/components/schemas/relationshipToOne'}, {'$ref':
+        '#/components/schemas/relationshipToMany'}]}, 'linkage': {'type':
+        'object', 'description': "the 'type' and 'id'", 'required': ['type',
+        'id'], 'properties': {'type': {'$ref': '#/components/schemas/type'},
+        'id': {'$ref': '#/components/schemas/id'}, 'meta': {'$ref':
+        '#/components/schemas/meta'}}}, 'pagination': {'type': 'object',
+        'properties': {'first': {'$ref': '#/components/schemas/pageref'},
+        'last': {'$ref': '#/components/schemas/pageref'}, 'prev': {'$ref':
+        '#/components/schemas/pageref'}, 'next': {'$ref':
+        '#/components/schemas/pageref'}}}, 'pageref': {'oneOf': [{'type':
+        'string', 'format': 'uri-reference'}, {'$ref':
+        '#/components/schemas/nulltype'}]}, 'failure': {'type': 'object',
+        'required': ['errors'], 'properties': {'errors': {'$ref':
+        '#/components/schemas/errors'}, 'meta': {'$ref':
+        '#/components/schemas/meta'}, 'jsonapi': {'$ref':
+        '#/components/schemas/jsonapi'}, 'links': {'$ref':
+        '#/components/schemas/links'}}}, 'errors': {'type': 'array',
+        'items': {'$ref': '#/components/schemas/error'}, 'uniqueItems': 
+        True}, 'error': {'type': 'object', 'additionalProperties': False,
+        'properties': {'id': {'type': 'string'}, 'status': {'type':
+        'string'}, 'links': {'$ref': '#/components/schemas/links'}, 'code':
+        {'type': 'string'}, 'title': {'type': 'string'}, 'detail': {'type':
+        'string'}, 'source': {'type': 'object', 'properties': {'pointer': {
+        'type': 'string', 'description':
+        'A [JSON Pointer](https://tools.ietf.org/html/rfc6901) to the associated entity in the request document [e.g. `/data` for a primary data object, or `/data/attributes/title` for a specific attribute.'
+        }, 'parameter': {'type': 'string', 'description':
+        'A string indicating which query parameter caused the error.'},
+        'meta': {'$ref': '#/components/schemas/meta'}}}}}, 'onlymeta': {
+        'additionalProperties': False, 'properties': {'meta': {'$ref':
+        '#/components/schemas/meta'}}}, 'meta': {'type': 'object',
+        'additionalProperties': True}, 'datum': {'description':
+        'singular item', 'properties': {'data': {'$ref':
+        '#/components/schemas/resource'}}}, 'nulltype': {'type': 'object',
+        'nullable': True, 'default': None}, 'type': {'type': 'string',
+        'description':
+        'The [type](https://jsonapi.org/format/#document-resource-object-identification) member is used to describe resource objects that share common attributes and relationships.'
+        }, 'id': {'type': 'string', 'description':
+        'Each resource object’s type and id pair MUST [identify](https://jsonapi.org/format/#document-resource-object-identification) a single, unique resource.'
+        }}, 'parameters': {'include': {'name': 'include', 'in': 'query',
+        'description':
+        '[list of included related resources](https://jsonapi.org/format/#fetching-includes)'
+        , 'required': False, 'style': 'form', 'schema': {'type': 'string'}},
+        'fields': {'name': 'fields', 'in': 'query', 'description':
+        """[sparse fieldsets](https://jsonapi.org/format/#fetching-sparse-fieldsets).
+Use fields[\\<typename\\>]=field1,field2,...,fieldN"""
+        , 'required': False, 'style': 'deepObject', 'schema': {'type':
+        'object'}, 'explode': True}}}
 
     def get_schema(self, request=None, public=False):
         """
         Generate a JSON:API OpenAPI schema.
         Overrides upstream DRF's get_schema.
         """
-        # TODO: avoid copying so much of upstream get_schema()
         schema = super().get_schema(request, public)
-
-        components_schemas = {}
-
-        # Iterate endpoints generating per method path operations.
-        paths = {}
-        _, view_endpoints = self._get_paths_and_endpoints(None if public else request)
-
-        #: `expanded_endpoints` is like view_endpoints with one extra field tacked on:
-        #: - 'action' copy of current view.action (list/fetch) as this gets reset for
-        # each request.
-        expanded_endpoints = []
-        for path, method, view in view_endpoints:
-            if hasattr(view, "action") and view.action == "retrieve_related":
-                expanded_endpoints += self._expand_related(
-                    path, method, view, view_endpoints
-                )
-            else:
-                expanded_endpoints.append(
-                    (path, method, view, getattr(view, "action", None))
-                )
-
-        for path, method, view, action in expanded_endpoints:
-            if not self.has_view_permissions(path, method, view):
-                continue
-            # kludge to preserve view.action as it is 'list' for the parent ViewSet
-            # but the related viewset that was expanded may be either 'fetch' (to_one) or 'list'
-            # (to_many). This patches the view.action appropriately so that
-            # view.schema.get_operation() "does the right thing" for fetch vs. list.
-            current_action = None
-            if hasattr(view, "action"):
-                current_action = view.action
-                view.action = action
-            operation = view.schema.get_operation(path, method)
-            components = view.schema.get_components(path, method)
-            for k in components.keys():
-                if k not in components_schemas:
-                    continue
-                if components_schemas[k] == components[k]:
-                    continue
-                warnings.warn(
-                    f'Schema component "{k}" has been overriden with a different value.',
-                    stacklevel=1,
-                )
-
-            components_schemas.update(components)
-
-            if hasattr(view, "action"):
-                view.action = current_action
-            # Normalise path for any provided mount url.
-            if path.startswith("/"):
-                path = path[1:]
-            path = urljoin(self.url or "/", path)
-
-            paths.setdefault(path, {})
-            paths[path][method.lower()] = operation
-
-        self.check_duplicate_operation_id(paths)
-
-        # Compile final schema, overriding stuff from super class.
-        schema["paths"] = paths
-        schema["components"] = self.jsonapi_components
-        schema["components"]["schemas"].update(components_schemas)
-
+        if not schema:
+            return None
+            
+        # Add JSON:API components to the schema
+        if 'components' not in schema:
+            schema['components'] = {}
+            
+        schema['components'].update(self.jsonapi_components)
+        
+        # Ensure all paths have JSON:API content type
+        for path in schema.get('paths', {}).values():
+            for operation in path.values():
+                if 'requestBody' in operation:
+                    for content in operation['requestBody'].get('content', {}).values():
+                        if 'schema' in content:
+                            self._ensure_jsonapi_schema(content['schema'])
+                
+                for response in operation.get('responses', {}).values():
+                    for content in response.get('content', {}).values():
+                        if 'schema' in content:
+                            self._ensure_jsonapi_schema(content['schema'])
+        
         return schema
+
+    def _ensure_jsonapi_schema(self, schema):
+        """Ensure the schema follows JSON:API format"""
+        if 'properties' in schema and 'data' in schema['properties']:
+            data_schema = schema['properties']['data']
+            if 'type' in data_schema.get('properties', {}):
+                data_schema['required'] = ['type']
+                if 'id' in data_schema['properties']:
+                    data_schema['required'].append('id')
 
     def _expand_related(self, path, method, view, view_endpoints):
         """
         Expand path containing .../{id}/{related_field} into list of related fields
         and **their** views, making sure toOne relationship's views are a 'fetch' and toMany
         relationship's are a 'list'.
-        :param path
-        :param method
-        :param view
-        :param view_endpoints
-        :return:list[tuple(path, method, view, action)]
         """
-        result = []
+        if not hasattr(view, 'get_serializer'):
+            return []
+            
         serializer = view.get_serializer()
-        # It's not obvious if it's allowed to have both included_ and related_ serializers,
-        # so just merge both dicts.
-        serializers = {}
-        if hasattr(serializer, "included_serializers"):
-            serializers = {**serializers, **serializer.included_serializers}
-        if hasattr(serializer, "related_serializers"):
-            serializers = {**serializers, **serializer.related_serializers}
-        related_fields = [fs for fs in serializers.items()]
-
-        for field, related_serializer in related_fields:
-            related_view = self._find_related_view(
-                view_endpoints, related_serializer, view
-            )
-            if related_view:
-                action = self._field_is_one_or_many(field, view)
-                result.append(
-                    (
-                        path.replace("{related_field}", field),
-                        method,
-                        related_view,
-                        action,
-                    )
-                )
-
-        return result
+        if not hasattr(serializer, 'get_related_field'):
+            return []
+            
+        related_fields = []
+        for field_name, field in serializer.get_fields().items():
+            if isinstance(field, (serializers.RelatedField, ManyRelatedField)):
+                related_fields.append((field_name, field))
+                
+        expanded = []
+        for field_name, field in related_fields:
+            related_path = f"{path}/{field_name}"
+            related_view = self._find_related_view(view_endpoints, field, view)
+            if not related_view:
+                continue
+                
+            is_many = self._field_is_one_or_many(field, view)
+            action = 'list' if is_many else 'retrieve'
+            expanded.append((related_path, method, related_view, action))
+            
+        return expanded
 
     def _find_related_view(self, view_endpoints, related_serializer, parent_view):
         """
         For a given related_serializer, try to find it's "parent" view instance.
-
-        :param view_endpoints: list of all view endpoints
-        :param related_serializer: the related serializer for a given related field
-        :param parent_view: the parent view (used to find toMany vs. toOne).
-               TODO: not actually used.
-        :return:view
         """
-        for _path, _method, view in view_endpoints:
-            view_serializer = view.get_serializer()
-            if isinstance(view_serializer, related_serializer):
+        if not hasattr(related_serializer, 'Meta'):
+            return None
+            
+        model = getattr(related_serializer.Meta, 'model', None)
+        if not model:
+            return None
+            
+        for endpoint in view_endpoints:
+            view = endpoint[2]
+            if not hasattr(view, 'get_serializer'):
+                continue
+                
+            serializer = view.get_serializer()
+            if hasattr(serializer, 'Meta') and getattr(serializer.Meta, 'model', None) == model:
                 return view
-
+                
         return None
 
     def _field_is_one_or_many(self, field, view):
-        serializer = view.get_serializer()
-        if isinstance(serializer.fields[field], ManyRelatedField):
-            return "list"
-        else:
-            return "fetch"
+        """Determine if field represents a to-one or to-many relationship"""
+        return isinstance(field, (ManyRelatedField, ManySerializerMethodResourceRelatedField))
 
 
 class AutoSchema(drf_openapi.AutoSchema):
