@@ -150,7 +150,8 @@ class EntrySerializer(serializers.ModelSerializer):
         return Entry.objects.exclude(pk=obj.pk)
 
     def get_featured(self, obj):
-        return Entry.objects.exclude(pk=obj.pk).first()
+        """TODO: Implement this function"""
+        return Entry.objects.filter(blog=obj.blog).exclude(pk=obj.pk).order_by('-pub_date').first()
 
     def get_body_format(self, obj):
         return "text"
