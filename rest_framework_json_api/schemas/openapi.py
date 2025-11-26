@@ -272,12 +272,12 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
         expanded_endpoints = []
         for path, method, view in view_endpoints:
             if hasattr(view, "action") and view.action == "retrieve_related":
-                expanded_endpoints += self._expand_related(
-                    path, method, view, view_endpoints
-                )
-            else:
                 expanded_endpoints.append(
                     (path, method, view, getattr(view, "action", None))
+                )
+            else:
+                expanded_endpoints += self._expand_related(
+                    path, method, view, view_endpoints
                 )
 
         for path, method, view, action in expanded_endpoints:
