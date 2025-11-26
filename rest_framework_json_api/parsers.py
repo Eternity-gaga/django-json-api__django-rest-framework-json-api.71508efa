@@ -119,15 +119,6 @@ class JSONParser(parsers.JSONParser):
                 parser_context, expand_polymorphic_types=True
             )
             if isinstance(resource_name, str):
-                if data.get("type") != resource_name:
-                    raise exceptions.Conflict(
-                        "The resource object's type ({data_type}) is not the type that "
-                        "constitute the collection represented by the endpoint "
-                        "({resource_type}).".format(
-                            data_type=data.get("type"), resource_type=resource_name
-                        )
-                    )
-            else:
                 if data.get("type") not in resource_name:
                     raise exceptions.Conflict(
                         "The resource object's type ({data_type}) is not the type that "
@@ -135,6 +126,15 @@ class JSONParser(parsers.JSONParser):
                         "(one of [{resource_types}]).".format(
                             data_type=data.get("type"),
                             resource_types=", ".join(resource_name),
+                        )
+                    )
+            else:
+                if data.get("type") != resource_name:
+                    raise exceptions.Conflict(
+                        "The resource object's type ({data_type}) is not the type that "
+                        "constitute the collection represented by the endpoint "
+                        "({resource_type}).".format(
+                            data_type=data.get("type"), resource_type=resource_name
                         )
                     )
         if not data.get("id") and method in ("PATCH", "PUT"):
