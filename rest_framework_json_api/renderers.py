@@ -659,18 +659,6 @@ class BrowsableAPIRenderer(renderers.BrowsableAPIRenderer):
         included_serializers = []
         already_seen.add(serializer)
 
-        for include, included_serializer in getattr(
-            serializer, "included_serializers", dict()
-        ).items():
-            included_serializers.append(f"{prefix}{include}")
-            included_serializers.extend(
-                cls._get_included_serializers(
-                    included_serializer,
-                    f"{prefix}{include}.",
-                    already_seen=already_seen,
-                )
-            )
-
         return included_serializers
 
     def get_includes_form(self, view):
