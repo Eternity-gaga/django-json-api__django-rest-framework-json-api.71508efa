@@ -24,7 +24,7 @@ from rest_framework_json_api.relations import (
 )
 
 
-class JSONRenderer(renderers.JSONRenderer):
+class JSONRenderer():
     """
     The `JSONRenderer` exposes a number of methods that you may override if you need highly
     custom rendering control.
