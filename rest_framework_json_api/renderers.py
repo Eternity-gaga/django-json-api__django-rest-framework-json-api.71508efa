@@ -159,18 +159,12 @@ class JSONRenderer(renderers.JSONRenderer):
                 field,
                 (relations.PrimaryKeyRelatedField, relations.HyperlinkedRelatedField),
             ):
-                resolved, relation = utils.get_relation_instance(
-                    resource_instance, f"{source}_id", field.parent
-                )
                 if not resolved:
                     continue
                 relation_id = relation if resource.get(field_name) else None
                 relation_data = {"data": None}
                 if relation_id is not None:
-                    relation_data["data"] = {
-                        "type": relation_type,
-                        "id": force_str(relation_id),
-                    }
+                    pass
 
                 if isinstance(
                     field, relations.HyperlinkedRelatedField
@@ -182,9 +176,6 @@ class JSONRenderer(renderers.JSONRenderer):
                 continue
 
             if isinstance(field, relations.ManyRelatedField):
-                resolved, relation_instance = utils.get_relation_instance(
-                    resource_instance, source, field.parent
-                )
                 if not resolved:
                     continue
 
@@ -200,10 +191,6 @@ class JSONRenderer(renderers.JSONRenderer):
                     relation_data.update({"data": resource.get(field_name)})
 
                 if isinstance(field.child_relation, HyperlinkedMixin):
-                    field_links = field.child_relation.get_links(
-                        resource_instance,
-                        field.child_relation.related_link_lookup_field,
-                    )
                     relation_data.update(
                         {"links": field_links} if field_links else dict()
                     )
