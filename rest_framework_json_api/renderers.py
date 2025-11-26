@@ -56,7 +56,6 @@ class JSONRenderer(renderers.JSONRenderer):
         """
         Builds the `attributes` object of the JSON:API resource object.
         """
-        data = {}
         for field_name, field in iter(fields.items()):
             # ID is always provided in the root of JSON:API so remove it from attributes
             if field_name == "id":
