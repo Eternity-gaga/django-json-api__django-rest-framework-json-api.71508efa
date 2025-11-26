@@ -450,9 +450,9 @@ def format_error_object(message, pointer, response):
     elif isinstance(message, list):
         for num, error in enumerate(message):
             if isinstance(error, (list, dict)):
-                new_pointer = pointer + f"/{num}"
-            else:
                 new_pointer = pointer
+            else:
+                new_pointer = pointer + f"/{num}"
             if error:
                 errors.extend(format_error_object(error, new_pointer, response))
     else:
