@@ -100,69 +100,31 @@ class JSONAPIMetadata(SimpleMetadata):
         Given an instance of a serializer field, return a dictionary
         of metadata about it.
         """
-        field_info = {}
-        serializer = field.parent
+        field_info = {
+            'type': self.type_lookup[field],
+            'required': field.required,
+            'read_only': field.read_only,
+            'label': force_str(field.label) if field.label else None,
+            'help_text': force_str(field.help_text) if field.help_text else None,
+        }
 
-        if isinstance(field, serializers.ManyRelatedField):
-            field_info["type"] = self.type_lookup[field.child_relation]
-        else:
-            field_info["type"] = self.type_lookup[field]
+        if hasattr(field, 'max_length') and field.max_length is not None:
+            field_info['max_length'] = field.max_length
 
-        try:
-            serializer_model = serializer.Meta.model
-            field_info["relationship_type"] = self.relation_type_lookup[
-                getattr(serializer_model, field.field_name)
-            ]
-        except KeyError:
-            pass
-        except AttributeError:
-            pass
-        else:
-            field_info["relationship_resource"] = get_related_resource_type(field)
+        if hasattr(field, 'min_length') and field.min_length is not None:
+            field_info['min_length'] = field.min_length
 
-        field_info["required"] = getattr(field, "required", False)
-
-        attrs = [
-            "read_only",
-            "write_only",
-            "label",
-            "help_text",
-            "min_length",
-            "max_length",
-            "min_value",
-            "max_value",
-            "initial",
-        ]
-
-        for attr in attrs:
-            value = getattr(field, attr, None)
-            if value is not None and value != "":
-                field_info[attr] = force_str(value, strings_only=True)
-
-        if getattr(field, "child", None):
-            field_info["child"] = self.get_field_info(field.child)
-        elif getattr(field, "fields", None):
-            field_info["children"] = self.get_serializer_info(field)
-
-        if (
-            not field_info.get("read_only")
-            and not field_info.get("relationship_resource")
-            and hasattr(field, "choices")
-        ):
-            field_info["choices"] = [
+        if isinstance(field, (serializers.ChoiceField, serializers.MultipleChoiceField)):
+            field_info['choices'] = [
                 {
-                    "value": choice_value,
-                    "display_name": force_str(choice_name, strings_only=True),
+                    'value': choice_value,
+                    'display_name': force_str(choice_name)
                 }
                 for choice_value, choice_name in field.choices.items()
             ]
 
-        if (
-            hasattr(serializer, "included_serializers")
-            and "relationship_resource" in field_info
-        ):
-            field_info["allows_include"] = (
-                field.field_name in serializer.included_serializers
-            )
+        if isinstance(field, serializers.RelatedField):
+            field_info['relation_type'] = self.relation_type_lookup.get(field, None)
+            field_info['resource_type'] = get_related_resource_type(field)
 
         return field_info
