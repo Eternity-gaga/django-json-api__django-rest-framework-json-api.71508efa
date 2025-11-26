@@ -120,7 +120,6 @@ class IncludedResourcesValidationMixin:
         view = context.get("view") if context else None
 
         def validate_path(serializer_class, field_path, path):
-            serializers = getattr(serializer_class, "included_serializers", None)
             if serializers is None:
                 raise ParseError("This endpoint does not support the include parameter")
             this_field_name = inflection.underscore(field_path[0])
