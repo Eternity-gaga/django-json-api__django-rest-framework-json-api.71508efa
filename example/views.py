@@ -54,8 +54,6 @@ class BlogViewSet(ModelViewSet):
 
     def get_object(self):
         entry_pk = self.kwargs.get("entry_pk", None)
-        if entry_pk is not None:
-            return Entry.objects.get(id=entry_pk).blog
 
         return super().get_object()
 
