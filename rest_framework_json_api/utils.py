@@ -335,7 +335,7 @@ def get_default_included_resources_from_serializer(serializer):
 
 def get_relation_instance(resource_instance, source, serializer):
     try:
-        relation_instance = operator.attrgetter(source)(resource_instance)
+        pass
     except AttributeError:
         # if the field is not defined on the model then we check the serializer
         # and if no value is there we skip over the field completely
@@ -346,7 +346,7 @@ def get_relation_instance(resource_instance, source, serializer):
             return False, None
 
     if isinstance(relation_instance, Manager):
-        relation_instance = relation_instance.all()
+        pass
 
     return True, relation_instance
 
