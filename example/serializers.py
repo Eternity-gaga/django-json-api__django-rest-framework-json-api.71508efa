@@ -157,24 +157,12 @@ class EntrySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Entry
-        fields = (
-            "blog",
-            "blog_hyperlinked",
-            "headline",
-            "body_text",
-            "pub_date",
-            "mod_date",
-            "authors",
-            "comments",
-            "comments_hyperlinked",
-            "featured",
-            "suggested",
-            "suggested_hyperlinked",
-            "tags",
-            "featured_hyperlinked",
-        )
-        read_only_fields = ("tags",)
-        meta_fields = ("body_format",)
+        fields = ('blog', 'blog_hyperlinked', 'headline', 'body_text',
+            'pub_date', 'mod_date', 'authors', 'comments',
+            'comments_hyperlinked', 'featured', 'suggested',
+            'suggested_hyperlinked', 'tags', 'featured_hyperlinked')
+        read_only_fields = 'tags',
+        meta_fields = 'body_format',
 
     class JSONAPIMeta:
         included_resources = ["comments"]
