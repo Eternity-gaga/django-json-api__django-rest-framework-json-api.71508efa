@@ -372,8 +372,6 @@ class SerializerMethodFieldBase(Field):
 
     def bind(self, field_name, parent):
         default_method_name = f"get_{field_name}"
-        if self.method_name is None:
-            self.method_name = default_method_name
         super().bind(field_name, parent)
 
     def get_attribute(self, instance):
