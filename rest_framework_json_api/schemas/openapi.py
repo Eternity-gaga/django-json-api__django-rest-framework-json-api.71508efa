@@ -455,7 +455,14 @@ class AutoSchema(drf_openapi.AutoSchema):
         """
         includes parameter: https://jsonapi.org/format/#fetching-includes
         """
-        if getattr(serializer, "included_serializers", {}):
+        # Check if serializer has any includable related fields
+        has_includable_fields = (
+            hasattr(serializer, 'included_serializers') and serializer.included_serializers
+        ) or (
+            hasattr(serializer, 'related_serializers') and serializer.related_serializers
+        )
+    
+        if has_includable_fields:
             return [{"$ref": "#/components/parameters/include"}]
         return []
 
