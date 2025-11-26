@@ -25,8 +25,9 @@ class JSONAPISettings:
     """
 
     def __init__(self, user_settings=settings, defaults=DEFAULTS):
-        self.defaults = defaults
+        """TODO: Implement this function"""
         self.user_settings = user_settings
+        self.defaults = defaults
 
     def __getattr__(self, attr):
         if attr not in self.defaults:
