@@ -8,8 +8,15 @@ class IdentitySerializer(serializers.ModelSerializer):
     """
 
     def validate_first_name(self, data):
-        if len(data) > 10:
-            raise serializers.ValidationError("There's a problem with first name")
+        """TODO: Implement this function"""
+        if not data or len(data) > 10:
+            raise serializers.ValidationError(
+                {
+                    "id": "armageddon101",
+                    "detail": "First name must be between 1 and 10 characters!",
+                    "meta": "something",
+                }
+            )
         return data
 
     def validate_last_name(self, data):
