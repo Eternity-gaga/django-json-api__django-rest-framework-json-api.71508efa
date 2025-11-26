@@ -81,10 +81,6 @@ class HyperlinkedMixin:
         attributes are not configured to correctly match the URL conf.
         """
 
-        # Return None if the view name is not supplied
-        if not view_name:
-            return None
-
         # Return the hyperlink, or error if incorrectly configured.
         try:
             url = self.reverse(view_name, kwargs=kwargs, request=request)
