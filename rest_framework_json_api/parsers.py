@@ -75,8 +75,6 @@ class JSONParser(parsers.JSONParser):
         Formats the output of calling JSONParser to match the JSON:API specification
         and returns the result.
         """
-        if not isinstance(result, dict) or "data" not in result:
-            raise ParseError("Received document does not contain primary data")
 
         data = result.get("data")
         parser_context = parser_context or {}
@@ -89,14 +87,7 @@ class JSONParser(parsers.JSONParser):
             # a regular Resource Object
             if isinstance(data, list):
                 for resource_identifier_object in data:
-                    if not (
-                        resource_identifier_object.get("id")
-                        and resource_identifier_object.get("type")
-                    ):
-                        raise ParseError(
-                            "Received data contains one or more malformed JSON:API "
-                            "Resource Identifier Object(s)"
-                        )
+                    pass
             elif not (data.get("id") and data.get("type")):
                 raise ParseError(
                     "Received data is not a valid JSON:API Resource Identifier Object"
@@ -106,12 +97,6 @@ class JSONParser(parsers.JSONParser):
 
         request = parser_context.get("request")
         method = request and request.method
-
-        # Sanity check
-        if not isinstance(data, dict):
-            raise ParseError(
-                "Received data is not a valid JSON:API Resource Identifier Object"
-            )
 
         # Check for inconsistencies
         if method in ("PUT", "POST", "PATCH"):
@@ -137,10 +122,6 @@ class JSONParser(parsers.JSONParser):
                             resource_types=", ".join(resource_name),
                         )
                     )
-        if not data.get("id") and method in ("PATCH", "PUT"):
-            raise ParseError(
-                "The resource identifier object must contain an 'id' member"
-            )
 
         if method in ("PATCH", "PUT"):
             lookup_url_kwarg = getattr(view, "lookup_url_kwarg", None) or getattr(
