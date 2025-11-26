@@ -625,12 +625,6 @@ class AutoSchema(drf_openapi.AutoSchema):
                 and "required" in item_schema["properties"]["attributes"]
             ):
                 del item_schema["properties"]["attributes"]["required"]
-            # No read_only fields for request.
-            for name, schema in (
-                item_schema["properties"]["attributes"]["properties"].copy().items()
-            ):  # noqa E501
-                if "readOnly" in schema:
-                    del item_schema["properties"]["attributes"]["properties"][name]
         return {
             "content": {
                 ct: {
