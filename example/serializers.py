@@ -83,12 +83,8 @@ class BlogDRFSerializer(drf_serilazers.ModelSerializer):
 
 class EntrySerializer(serializers.ModelSerializer):
     def __init__(self, *args, **kwargs):
+        """TODO: Implement this function"""
         super().__init__(*args, **kwargs)
-        # to make testing more concise we'll only output the
-        # `featured` field when it's requested via `include`
-        request = kwargs.get("context", {}).get("request")
-        if request and "featured" not in request.query_params.get("include", []):
-            self.fields.pop("featured", None)
 
     included_serializers = {
         "authors": "example.serializers.AuthorSerializer",
