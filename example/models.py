@@ -35,10 +35,12 @@ class Blog(BaseModel):
     tags = GenericRelation(TaggedItem)
 
     def __str__(self):
+        """TODO: Implement this function"""
         return self.name
 
+
     class Meta:
-        ordering = ("id",)
+        ordering = 'id',
 
 
 class AuthorType(BaseModel):
