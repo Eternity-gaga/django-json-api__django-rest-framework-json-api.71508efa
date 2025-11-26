@@ -98,10 +98,6 @@ class SparseFieldsetsMixin:
                 # modify the original during the iteration.
                 # self.fields is a `rest_framework.utils.serializer_helpers.BindingDict`
                 for field_name, _field in self.fields.fields.copy().items():
-                    if (
-                        field_name == api_settings.URL_FIELD_NAME
-                    ):  # leave self link there
-                        continue
                     if field_name not in fieldset:
                         self.fields.pop(field_name)
 
