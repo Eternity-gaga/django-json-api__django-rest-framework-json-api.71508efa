@@ -56,19 +56,9 @@ class DjangoFilterBackend(DjangoFilterBackend):
     keyword. The default is "search" unless overriden but it's used here just to make sure
     we don't complain about it being an invalid filter.
     """
-
     search_param = api_settings.SEARCH_PARAM
-
-    # Make this regex check for 'filter' as well as 'filter[...]'
-    # See https://jsonapi.org/format/#document-member-names for allowed characters
-    # and https://jsonapi.org/format/#document-member-names-reserved-characters for reserved
-    # characters (for use in paths, lists or as delimiters).
-    # regex `\w` matches [a-zA-Z0-9_].
-    # TODO: U+0080 and above allowed but not recommended. Leave them out for now.e
-    #       Also, ' ' (space) is allowed within a member name but not recommended.
     filter_regex = re.compile(
-        r"^filter(?P<ldelim>\[?)(?P<assoc>[\w\.\-]*)(?P<rdelim>\]?$)"
-    )
+        '^filter(?P<ldelim>\\[?)(?P<assoc>[\\w\\.\\-]*)(?P<rdelim>\\]?$)')
 
     def _validate_filter(self, keys, filterset_class):
         """
@@ -78,9 +68,18 @@ class DjangoFilterBackend(DjangoFilterBackend):
         :param filterset_class: :py:class:`django_filters.rest_framework.FilterSet`
         :raises ValidationError: if key not in FilterSet keys or no FilterSet.
         """
-        for k in keys:
-            if (not filterset_class) or (k not in filterset_class.base_filters):
-                raise ValidationError(f"invalid filter[{k}]")
+        if not filterset_class:
+            raise ValidationError({
+                api_settings.NON_FIELD_ERRORS_KEY: ['filterset_class not defined']
+            })
+        
+        invalid_keys = set(keys) - set(filterset_class.get_filters().keys())
+        if invalid_keys:
+            raise ValidationError({
+                api_settings.NON_FIELD_ERRORS_KEY: [
+                    f"invalid filter key(s): {', '.join(invalid_keys)}"
+                ]
+            })
 
     def get_filterset(self, request, queryset, view):
         """
@@ -88,13 +87,15 @@ class DjangoFilterBackend(DjangoFilterBackend):
         requests a filter. Make sure they see an error too. This means
         we have to `get_filterset_kwargs()` even if there's no `filterset_class`.
         """
-        # TODO: .base_filters vs. .filters attr (not always present)
         filterset_class = self.get_filterset_class(view, queryset)
         kwargs = self.get_filterset_kwargs(request, queryset, view)
-        self._validate_filter(kwargs.pop("filter_keys"), filterset_class)
-        if filterset_class is None:
-            return None
-        return filterset_class(**kwargs)
+        
+        if filterset_class is None and kwargs.get('data'):
+            self._validate_filter(kwargs['data'].keys(), filterset_class)
+        
+        if filterset_class:
+            return filterset_class(**kwargs)
+        return None
 
     def get_filterset_kwargs(self, request, queryset, view):
         """
@@ -103,31 +104,31 @@ class DjangoFilterBackend(DjangoFilterBackend):
 
         :raises ValidationError: for bad filter syntax
         """
-        filter_keys = []
-        # rewrite filter[field] query params to make DjangoFilterBackend work.
-        data = request.query_params.copy()
-        for qp, val in request.query_params.lists():
-            m = self.filter_regex.match(qp)
-            if m and (
-                not m.groupdict()["assoc"]
-                or m.groupdict()["ldelim"] != "["
-                or m.groupdict()["rdelim"] != "]"
-            ):
-                raise ValidationError(f"invalid query parameter: {qp}")
-            if m and qp != self.search_param:
-                if not all(val):
-                    raise ValidationError(f"missing value for query parameter {qp}")
-                # convert JSON:API relationship path to Django ORM's __ notation
-                key = m.groupdict()["assoc"].replace(".", "__")
-                key = undo_format_field_name(key)
-                data.setlist(key, val)
-                filter_keys.append(key)
-                del data[qp]
+        filter_kwargs = {}
+        data = {}
+        
+        for key, value in request.query_params.items():
+            match = self.filter_regex.match(key)
+            if not match:
+                continue
+                
+            if not (match.group('ldelim') == '[' and match.group('rdelim') == ']'):
+                raise ValidationError({
+                    api_settings.NON_FIELD_ERRORS_KEY: [
+                        f"invalid filter syntax: {key}"
+                    ]
+                })
+                
+            field_name = match.group('assoc')
+            if field_name == 'search' and key == self.search_param:
+                continue
+                
+            data[field_name] = value
+        
         return {
-            "data": data,
-            "queryset": queryset,
-            "request": request,
-            "filter_keys": filter_keys,
+            'request': request,
+            'data': data,
+            'queryset': queryset,
         }
 
     def get_schema_operation_parameters(self, view):
@@ -138,9 +139,9 @@ class DjangoFilterBackend(DjangoFilterBackend):
 
         This is basically the reverse of `get_filterset_kwargs` above.
         """
-        result = super().get_schema_operation_parameters(view)
-        for res in result:
-            if "name" in res:
-                name = format_field_name(res["name"].replace("__", "."))
-                res["name"] = f"filter[{name}]"
-        return result
+        parameters = super().get_schema_operation_parameters(view)
+        for parameter in parameters:
+            if 'name' in parameter:
+                # Convert Django-style __ to . notation
+                parameter['name'] = f"filter[{parameter['name'].replace('__', '.')}]"
+        return parameters
