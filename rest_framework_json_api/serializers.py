@@ -371,19 +371,12 @@ class PolymorphicModelSerializer(
         """
         Return an exhaustive list of the polymorphic serializer fields.
         """
-        if self.instance not in (None, []):
-            if not isinstance(self.instance, QuerySet):
-                serializer_class = self.get_polymorphic_serializer_for_instance(
-                    self.instance
-                )
-                return serializer_class(
-                    self.instance, context=self.context
-                ).get_fields()
-            else:
-                raise Exception(
-                    "Cannot get fields from a polymorphic serializer given a queryset"
-                )
-        return super().get_fields()
+        fields = {}
+        for serializer in self._poly_serializer_model_map.keys():
+            serializer_instance = serializer(context=self.context)
+            serializer_fields = serializer_instance.get_fields()
+            fields.update(serializer_fields)
+        return fields
 
     @classmethod
     def get_polymorphic_serializer_for_instance(cls, instance):
