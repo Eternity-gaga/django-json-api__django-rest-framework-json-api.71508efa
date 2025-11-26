@@ -328,13 +328,6 @@ class PolymorphicResourceRelatedField(ResourceRelatedField):
         },
     )
 
-    def __init__(self, polymorphic_serializer, *args, **kwargs):
-        self.polymorphic_serializer = polymorphic_serializer
-        super().__init__(*args, **kwargs)
-
-    def use_pk_only_optimization(self):
-        return False
-
     def to_internal_value(self, data):
         if isinstance(data, str):
             try:
@@ -361,6 +354,13 @@ class PolymorphicResourceRelatedField(ResourceRelatedField):
             )
 
         return super(ResourceRelatedField, self).to_internal_value(data["id"])
+
+    def use_pk_only_optimization(self):
+        return False
+
+    def __init__(self, polymorphic_serializer, *args, **kwargs):
+        self.polymorphic_serializer = polymorphic_serializer
+        super().__init__(*args, **kwargs)
 
 
 class SerializerMethodFieldBase(Field):
