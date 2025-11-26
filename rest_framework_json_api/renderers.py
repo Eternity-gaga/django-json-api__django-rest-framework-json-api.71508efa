@@ -246,13 +246,6 @@ class JSONRenderer(renderers.JSONRenderer):
         Relation instance is determined exactly same way as it determined
         in parent serializer
         """
-        try:
-            res = field.get_attribute(resource_instance)
-            if isinstance(res, PKOnlyObject):
-                return get_attribute(resource_instance, field.source_attrs)
-            return res
-        except SkipField:
-            return None
 
     @classmethod
     def extract_included(
