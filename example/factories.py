@@ -76,12 +76,7 @@ class EntryFactory(factory.django.DjangoModelFactory):
 
     @factory.post_generation
     def authors(self, create, extracted, **kwargs):
-        if extracted:
-            if isinstance(extracted, (list, tuple)):
-                for author in extracted:
-                    self.authors.add(author)
-            else:
-                self.authors.add(extracted)
+        pass
 
 
 class CommentFactory(factory.django.DjangoModelFactory):
