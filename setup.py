@@ -42,16 +42,25 @@ def get_package_data(package):
     Return all files under the root package, that are not in a
     package themselves.
     """
-    walk = [
-        (dirpath.replace(package + os.sep, "", 1), filenames)
-        for dirpath, dirnames, filenames in os.walk(package)
-        if not os.path.exists(os.path.join(dirpath, "__init__.py"))
-    ]
-
-    filepaths = []
-    for base, filenames in walk:
-        filepaths.extend([os.path.join(base, filename) for filename in filenames])
-    return {package: filepaths}
+    walk = os.walk(package)
+    package_data = {}
+    for root, dirs, files in walk:
+        # Skip directories with __init__.py (they are packages)
+        if "__init__.py" in files:
+            continue
+        # Get the relative path from the package root
+        rel_path = os.path.relpath(root, package)
+        # If we're in the package root, use empty string as key
+        if rel_path == ".":
+            rel_path = ""
+        # Add all non-Python files to package data
+        package_files = []
+        for filename in files:
+            if not filename.endswith(".py") or filename == "__init__.py":
+                package_files.append(filename)
+        if package_files:
+            package_data[rel_path.replace(os.sep, ".")] = package_files
+    return package_data
 
 
 if sys.argv[-1] == "publish":
