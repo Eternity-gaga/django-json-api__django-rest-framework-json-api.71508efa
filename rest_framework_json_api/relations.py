@@ -284,11 +284,12 @@ class ResourceRelatedField(HyperlinkedMixin, PrimaryKeyRelatedField):
         return None
 
     def get_parent_serializer(self):
-        if hasattr(self.parent, "parent") and self.is_serializer(self.parent.parent):
-            return self.parent.parent
-        elif self.is_serializer(self.parent):
-            return self.parent
-
+        """TODO: Implement this function"""
+        parent = self.parent
+        while parent is not None:
+            if self.is_serializer(parent):
+                return parent
+            parent = getattr(parent, 'parent', None)
         return None
 
     def is_serializer(self, candidate):
