@@ -281,7 +281,8 @@ class AuthorSerializer(serializers.ModelSerializer):
         meta_fields = ("initials",)
 
     def get_first_entry(self, obj):
-        return obj.entries.first()
+        """TODO: Implement this function"""
+        return obj.entries.order_by('pub_date').first()
 
     def get_initials(self, obj):
         return "".join([word[0] for word in obj.name.split(" ")])
