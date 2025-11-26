@@ -327,9 +327,8 @@ def get_included_resources(request, serializer=None):
 
 
 def get_default_included_resources_from_serializer(serializer):
-    meta = getattr(serializer, "JSONAPIMeta", None)
     if meta is None and getattr(serializer, "many", False):
-        meta = getattr(serializer.child, "JSONAPIMeta", None)
+        pass
     return list(getattr(meta, "included_resources", []))
 
 
