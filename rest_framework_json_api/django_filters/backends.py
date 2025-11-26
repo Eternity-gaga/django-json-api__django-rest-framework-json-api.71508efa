@@ -70,18 +70,6 @@ class DjangoFilterBackend(DjangoFilterBackend):
         r"^filter(?P<ldelim>\[?)(?P<assoc>[\w\.\-]*)(?P<rdelim>\]?$)"
     )
 
-    def _validate_filter(self, keys, filterset_class):
-        """
-        Check that all the filter[key] are valid.
-
-        :param keys: list of FilterSet keys
-        :param filterset_class: :py:class:`django_filters.rest_framework.FilterSet`
-        :raises ValidationError: if key not in FilterSet keys or no FilterSet.
-        """
-        for k in keys:
-            if (not filterset_class) or (k not in filterset_class.base_filters):
-                raise ValidationError(f"invalid filter[{k}]")
-
     def get_filterset(self, request, queryset, view):
         """
         Sometimes there's no `filterset_class` defined yet the client still
@@ -95,6 +83,21 @@ class DjangoFilterBackend(DjangoFilterBackend):
         if filterset_class is None:
             return None
         return filterset_class(**kwargs)
+
+    def get_schema_operation_parameters(self, view):
+        """
+        Convert backend filter `name` to JSON:API-style `filter[name]`.
+        For filters that are relationship paths, rewrite ORM-style `__` to our preferred `.`.
+        For example: `blog__name__contains` becomes `filter[blog.name.contains]`.
+
+        This is basically the reverse of `get_filterset_kwargs` above.
+        """
+        result = super().get_schema_operation_parameters(view)
+        for res in result:
+            if "name" in res:
+                name = format_field_name(res["name"].replace("__", "."))
+                res["name"] = f"filter[{name}]"
+        return result
 
     def get_filterset_kwargs(self, request, queryset, view):
         """
@@ -130,17 +133,14 @@ class DjangoFilterBackend(DjangoFilterBackend):
             "filter_keys": filter_keys,
         }
 
-    def get_schema_operation_parameters(self, view):
+    def _validate_filter(self, keys, filterset_class):
         """
-        Convert backend filter `name` to JSON:API-style `filter[name]`.
-        For filters that are relationship paths, rewrite ORM-style `__` to our preferred `.`.
-        For example: `blog__name__contains` becomes `filter[blog.name.contains]`.
+        Check that all the filter[key] are valid.
 
-        This is basically the reverse of `get_filterset_kwargs` above.
+        :param keys: list of FilterSet keys
+        :param filterset_class: :py:class:`django_filters.rest_framework.FilterSet`
+        :raises ValidationError: if key not in FilterSet keys or no FilterSet.
         """
-        result = super().get_schema_operation_parameters(view)
-        for res in result:
-            if "name" in res:
-                name = format_field_name(res["name"].replace("__", "."))
-                res["name"] = f"filter[{name}]"
-        return result
+        for k in keys:
+            if (not filterset_class) or (k not in filterset_class.base_filters):
+                raise ValidationError(f"invalid filter[{k}]")
