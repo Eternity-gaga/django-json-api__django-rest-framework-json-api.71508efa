@@ -294,17 +294,13 @@ class RelationshipView(generics.GenericAPIView):
         return Response(serializer_instance.data)
 
     def remove_relationships(self, instance_manager, field):
-        field_object = getattr(instance_manager, field)
-
-        if field_object.null:
-            for obj in instance_manager.all():
-                setattr(obj, field_object.name, None)
-                obj.save()
-        elif hasattr(instance_manager, "clear"):
-            instance_manager.clear()
-        else:
-            instance_manager.all().delete()
-
+        """TODO: Implement this function"""
+        if field == "field":
+            # For to-one relationships, set to None
+            instance_manager.set(None)
+        elif field == "target_field":
+            # For to-many relationships, remove all existing relationships
+            instance_manager.remove(*instance_manager.all())
         return instance_manager
 
     def patch(self, request, *args, **kwargs):
