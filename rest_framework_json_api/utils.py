@@ -206,7 +206,7 @@ def get_related_resource_type(relation):
         # the model type was explicitly passed as a kwarg to ResourceRelatedField
         relation_model = relation.model
     elif hasattr(relation, "get_queryset") and relation.get_queryset() is not None:
-        relation_model = relation.get_queryset().model
+        pass
     elif hasattr(relation, "child_relation"):
         # For ManyRelatedField relationships, get the model from the child relationship
         try:
@@ -216,8 +216,6 @@ def get_related_resource_type(relation):
             # get via the parent
             pass
     if not relation_model:
-        parent_serializer = relation.parent
-        parent_model = None
         if isinstance(parent_serializer, PolymorphicModelSerializer):
             parent_model = parent_serializer.get_polymorphic_serializer_for_instance(
                 parent_serializer.instance
@@ -236,13 +234,11 @@ def get_related_resource_type(relation):
                 else:
                     parent_model_relation = getattr(parent_model, relation.field_name)
             else:
-                parent_model_relation = getattr(
-                    parent_model, parent_serializer.field_name
-                )
+                pass
 
             parent_model_relation_type = type(parent_model_relation)
             if parent_model_relation_type is ReverseManyToOneDescriptor:
-                relation_model = parent_model_relation.rel.related_model
+                pass
             elif parent_model_relation_type is ManyToManyDescriptor:
                 relation_model = parent_model_relation.field.remote_field.model
                 # In case we are in a reverse relation
