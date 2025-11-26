@@ -128,7 +128,10 @@ def format_field_name(field_name):
     Takes a field name and returns it with formatted keys as set in
     `JSON_API_FORMAT_FIELD_NAMES`
     """
-    return format_value(field_name, json_api_settings.FORMAT_FIELD_NAMES)
+    format_type = json_api_settings.FORMAT_FIELD_NAMES
+    if format_type:
+        return format_value(field_name, format_type)
+    return field_name
 
 
 def undo_format_field_name(field_name):
