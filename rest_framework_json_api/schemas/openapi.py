@@ -342,8 +342,6 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
         serializers = {}
         if hasattr(serializer, "included_serializers"):
             serializers = {**serializers, **serializer.included_serializers}
-        if hasattr(serializer, "related_serializers"):
-            serializers = {**serializers, **serializer.related_serializers}
         related_fields = [fs for fs in serializers.items()]
 
         for field, related_serializer in related_fields:
