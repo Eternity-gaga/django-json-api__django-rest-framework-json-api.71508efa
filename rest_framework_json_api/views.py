@@ -171,15 +171,6 @@ class RelatedMixin:
                 _class = parent_serializer_class.related_serializers.get(
                     field_name, None
                 )
-                if _class is None:
-                    raise NotFound
-
-            elif hasattr(parent_serializer_class, "included_serializers"):
-                _class = parent_serializer_class.included_serializers.get(
-                    field_name, None
-                )
-                if _class is None:
-                    raise NotFound
 
             return _class
 
