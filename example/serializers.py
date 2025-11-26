@@ -214,9 +214,10 @@ class AuthorBioSerializer(serializers.ModelSerializer):
 
 
 class AuthorBioMetadataSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = AuthorBioMetadata
-        fields = ("body",)
+        fields = 'body',
 
 
 class AuthorSerializer(serializers.ModelSerializer):
