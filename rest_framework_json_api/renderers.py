@@ -610,9 +610,9 @@ class JSONRenderer(renderers.JSONRenderer):
 
         if included_cache:
             if isinstance(json_api_data, list):
-                objects = json_api_data
-            else:
                 objects = [json_api_data]
+            else:
+                objects = json_api_data
 
             for object in objects:
                 obj_type = object.get("type")
