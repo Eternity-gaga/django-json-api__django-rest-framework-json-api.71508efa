@@ -290,18 +290,24 @@ def get_resource_type_from_manager(manager):
 
 
 def get_resource_type_from_serializer(serializer):
+    """Get the resource type from a serializer instance."""
     json_api_meta = getattr(serializer, "JSONAPIMeta", None)
+    if json_api_meta is not None:
+        resource_name = getattr(json_api_meta, "resource_name", None)
+        if resource_name is not None:
+            return resource_name
+
     meta = getattr(serializer, "Meta", None)
-    if hasattr(json_api_meta, "resource_name"):
-        return json_api_meta.resource_name
-    elif hasattr(meta, "resource_name"):
-        return meta.resource_name
-    elif hasattr(meta, "model"):
-        return get_resource_type_from_model(meta.model)
-    raise AttributeError(
-        f"can not detect 'resource_name' on serializer {serializer.__class__.__name__!r}"
-        f" in module {serializer.__class__.__module__!r}"
-    )
+    if meta is not None:
+        resource_name = getattr(meta, "resource_name", None)
+        if resource_name is not None:
+            return resource_name
+
+        model = getattr(meta, "model", None)
+        if model is not None:
+            return get_resource_type_from_model(model)
+
+    return format_resource_type(serializer.__class__.__name__)
 
 
 def get_resource_id(resource_instance, resource):
