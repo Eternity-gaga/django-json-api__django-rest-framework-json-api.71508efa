@@ -75,9 +75,6 @@ class JsonApiLimitOffsetPagination(LimitOffsetPagination):
 
         offset = (self.count // self.limit) * self.limit
 
-        if offset <= 0:
-            return remove_query_param(url, self.offset_query_param)
-
         return replace_query_param(url, self.offset_query_param, offset)
 
     def get_first_link(self):
