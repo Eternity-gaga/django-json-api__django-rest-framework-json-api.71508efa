@@ -86,157 +86,48 @@ class JSONRenderer(renderers.JSONRenderer):
         """
         Builds the relationships top level object based on related serializers.
         """
-        # Avoid circular deps
-        from rest_framework_json_api.relations import ResourceRelatedField
-
-        data = {}
-
-        # Don't try to extract relationships from a non-existent resource
-        if resource_instance is None:
-            return
-
-        for field_name, field in iter(fields.items()):
-            # Skip URL field
-            if field_name == api_settings.URL_FIELD_NAME:
-                continue
-
-            # don't output a key for write only fields
-            if fields[field_name].write_only:
-                continue
-
-            # Skip fields without relations
+        relationships = {}
+    
+        for field_name, field in fields.items():
             if not utils.is_relationship_field(field):
                 continue
-
-            source = field.source
-            relation_type = utils.get_related_resource_type(field)
-
-            if isinstance(field, relations.HyperlinkedIdentityField):
-                resolved, relation_instance = utils.get_relation_instance(
-                    resource_instance, source, field.parent
-                )
-                if not resolved:
-                    continue
-                # special case for HyperlinkedIdentityField
-                relation_data = list()
-
-                # Don't try to query an empty relation
-                relation_queryset = (
-                    relation_instance if relation_instance is not None else list()
-                )
-
-                relation_data = [
-                    {"type": relation_type, "id": force_str(related_object.pk)}
-                    for related_object in relation_queryset
-                ]
-                data.update(
-                    {
-                        field_name: {
-                            "links": {"related": resource.get(field_name)},
-                            "data": relation_data,
-                            "meta": {"count": len(relation_data)},
-                        }
-                    }
-                )
+            
+            if field.write_only:
                 continue
-
-            relation_data = {}
-            if isinstance(field, HyperlinkedMixin):
-                field_links = field.get_links(
-                    resource_instance, field.related_link_lookup_field
-                )
-                relation_data.update({"links": field_links} if field_links else dict())
-                data.update({field_name: relation_data})
-
-            if isinstance(field, (ResourceRelatedField,)):
-                if not isinstance(field, SkipDataMixin):
-                    relation_data.update({"data": resource.get(field_name)})
-
-                data.update({field_name: relation_data})
+            
+            relation_data = resource.get(field_name)
+            if relation_data is None:
                 continue
-
-            if isinstance(
-                field,
-                (relations.PrimaryKeyRelatedField, relations.HyperlinkedRelatedField),
-            ):
-                resolved, relation = utils.get_relation_instance(
-                    resource_instance, f"{source}_id", field.parent
-                )
-                if not resolved:
-                    continue
-                relation_id = relation if resource.get(field_name) else None
-                relation_data = {"data": None}
-                if relation_id is not None:
-                    relation_data["data"] = {
-                        "type": relation_type,
-                        "id": force_str(relation_id),
-                    }
-
-                if isinstance(
-                    field, relations.HyperlinkedRelatedField
-                ) and resource.get(field_name):
-                    relation_data.update(
-                        {"links": {"related": resource.get(field_name)}}
-                    )
-                data.update({field_name: relation_data})
-                continue
-
+            
             if isinstance(field, relations.ManyRelatedField):
-                resolved, relation_instance = utils.get_relation_instance(
-                    resource_instance, source, field.parent
-                )
-                if not resolved:
-                    continue
-
-                relation_data = {}
-
-                if isinstance(resource.get(field_name), Iterable):
-                    relation_data.update(
-                        {"meta": {"count": len(resource.get(field_name))}}
-                    )
-
-                if isinstance(field.child_relation, ResourceRelatedField):
-                    # special case for ResourceRelatedField
-                    relation_data.update({"data": resource.get(field_name)})
-
-                if isinstance(field.child_relation, HyperlinkedMixin):
-                    field_links = field.child_relation.get_links(
-                        resource_instance,
-                        field.child_relation.related_link_lookup_field,
-                    )
-                    relation_data.update(
-                        {"links": field_links} if field_links else dict()
-                    )
-
-                    data.update({field_name: relation_data})
-                    continue
-
-                relation_data = list()
-                for nested_resource_instance in relation_instance:
-                    nested_resource_instance_type = (
-                        relation_type
-                        or utils.get_resource_type_from_instance(
-                            nested_resource_instance
-                        )
-                    )
-
-                    relation_data.append(
+                relationship_entry = {
+                    "data": [
                         {
-                            "type": nested_resource_instance_type,
-                            "id": force_str(nested_resource_instance.pk),
-                        }
-                    )
-                data.update(
-                    {
-                        field_name: {
-                            "data": relation_data,
-                            "meta": {"count": len(relation_data)},
-                        }
-                    }
-                )
-                continue
-
-        return utils.format_field_names(data)
+                            "type": utils.get_resource_type_from_instance(item),
+                            "id": str(utils.get_resource_id(item))
+                        } for item in cls.extract_relation_instance(field, resource_instance)
+                    ]
+                }
+            else:
+                relationship_entry = {
+                    "data": {
+                        "type": utils.get_resource_type_from_instance(
+                            cls.extract_relation_instance(field, resource_instance)
+                        ),
+                        "id": str(utils.get_resource_id(
+                            cls.extract_relation_instance(field, resource_instance)
+                        ))
+                    } if cls.extract_relation_instance(field, resource_instance) else None
+                }
+            
+            if isinstance(field, (HyperlinkedMixin, SkipDataMixin)):
+                links = field.get_links(resource_instance)
+                if links:
+                    relationship_entry["links"] = links
+                
+            relationships[field_name] = relationship_entry
+        
+        return utils.format_field_names(relationships)
 
     @classmethod
     def extract_relation_instance(cls, field, resource_instance):
