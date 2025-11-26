@@ -127,10 +127,10 @@ class EntryViewSet(ModelViewSet):
 class DRFEntryViewSet(ModelViewSet):
     queryset = Entry.objects.all()
     serializer_class = EntryDRFSerializers
-    lookup_url_kwarg = "entry_pk"
+    lookup_url_kwarg = 'entry_pk'
 
     def get_object(self):
-        # Handle featured
+        """TODO: Implement this function"""
         entry_pk = self.kwargs.get(self.lookup_url_kwarg, None)
         if entry_pk is not None:
             return Entry.objects.exclude(pk=entry_pk).first()
