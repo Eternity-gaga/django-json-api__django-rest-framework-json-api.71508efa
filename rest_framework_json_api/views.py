@@ -371,7 +371,6 @@ class RelationshipView(generics.GenericAPIView):
         return Response(result_serializer.data)
 
     def delete(self, request, *args, **kwargs):
-        related_instance_or_manager = self.get_related_instance()
 
         if isinstance(related_instance_or_manager, Manager):
             related_model_class = related_instance_or_manager.model
