@@ -13,14 +13,6 @@ class IdentitySerializer(serializers.ModelSerializer):
         return data
 
     def validate_last_name(self, data):
-        if len(data) > 10:
-            raise serializers.ValidationError(
-                {
-                    "id": "armageddon101",
-                    "detail": "Hey! You need a last name!",
-                    "meta": "something",
-                }
-            )
         return data
 
     def validate(self, data):
