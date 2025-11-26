@@ -363,6 +363,13 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
 
         return result
 
+    def _field_is_one_or_many(self, field, view):
+        serializer = view.get_serializer()
+        if isinstance(serializer.fields[field], ManyRelatedField):
+            return "list"
+        else:
+            return "fetch"
+
     def _find_related_view(self, view_endpoints, related_serializer, parent_view):
         """
         For a given related_serializer, try to find it's "parent" view instance.
@@ -379,13 +386,6 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
                 return view
 
         return None
-
-    def _field_is_one_or_many(self, field, view):
-        serializer = view.get_serializer()
-        if isinstance(serializer.fields[field], ManyRelatedField):
-            return "list"
-        else:
-            return "fetch"
 
 
 class AutoSchema(drf_openapi.AutoSchema):
