@@ -33,8 +33,6 @@ def exception_handler(exc, context):
     # Use regular DRF format if not rendered by DRF JSON:API and not uniform
     is_json_api_view = rendered_with_json_api(context["view"])
     is_uniform = json_api_settings.UNIFORM_EXCEPTIONS
-    if not is_json_api_view and not is_uniform:
-        return response
 
     # Convert to DRF JSON:API error format
     response = utils.format_drf_errors(response, context, exc)
