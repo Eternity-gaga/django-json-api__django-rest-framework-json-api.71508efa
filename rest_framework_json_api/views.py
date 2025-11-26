@@ -284,8 +284,6 @@ class RelationshipView(generics.GenericAPIView):
         )
         if self_link:
             return_data["self"] = self_link
-        if related_link:
-            return_data["related"] = related_link
         return return_data
 
     def get(self, request, *args, **kwargs):
