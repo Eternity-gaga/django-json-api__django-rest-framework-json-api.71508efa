@@ -53,6 +53,46 @@ class HyperlinkedMixin:
     related_link_view_name = None
     related_link_lookup_field = "pk"
 
+    def get_links(self, obj=None, lookup_field="pk"):
+        request = self.context.get("request", None)
+        view = self.context.get("view", None)
+        return_data = {}
+
+        kwargs = {
+            lookup_field: getattr(obj, lookup_field)
+            if obj
+            else view.kwargs[lookup_field]
+        }
+
+        field_name = self.field_name if self.field_name else self.parent.field_name
+
+        self_kwargs = kwargs.copy()
+        self_kwargs.update({"related_field": format_link_segment(field_name)})
+        self_link = self.get_url("self", self.self_link_view_name, self_kwargs, request)
+
+        # Assuming RelatedField will be declared in two ways:
+        # 1. url(r'^authors/(?P<pk>[^/.]+)/(?P<related_field>\w+)/$',
+        #         AuthorViewSet.as_view({'get': 'retrieve_related'}))
+        # 2. url(r'^authors/(?P<author_pk>[^/.]+)/bio/$',
+        #         AuthorBioViewSet.as_view({'get': 'retrieve'}))
+        # So, if related_link_url_kwarg == 'pk' it adds 'related_field' parameter to reverse()
+        if self.related_link_url_kwarg == "pk":
+            related_kwargs = self_kwargs
+        else:
+            related_kwargs = {
+                self.related_link_url_kwarg: kwargs[self.related_link_lookup_field]
+            }
+
+        related_link = self.get_url(
+            "related", self.related_link_view_name, related_kwargs, request
+        )
+
+        if self_link:
+            return_data.update({"self": self_link})
+        if related_link:
+            return_data.update({"related": related_link})
+        return return_data
+
     def __init__(self, self_link_view_name=None, related_link_view_name=None, **kwargs):
         if self_link_view_name is not None:
             self.self_link_view_name = self_link_view_name
@@ -99,46 +139,6 @@ class HyperlinkedMixin:
             return None
 
         return Hyperlink(url, name)
-
-    def get_links(self, obj=None, lookup_field="pk"):
-        request = self.context.get("request", None)
-        view = self.context.get("view", None)
-        return_data = {}
-
-        kwargs = {
-            lookup_field: getattr(obj, lookup_field)
-            if obj
-            else view.kwargs[lookup_field]
-        }
-
-        field_name = self.field_name if self.field_name else self.parent.field_name
-
-        self_kwargs = kwargs.copy()
-        self_kwargs.update({"related_field": format_link_segment(field_name)})
-        self_link = self.get_url("self", self.self_link_view_name, self_kwargs, request)
-
-        # Assuming RelatedField will be declared in two ways:
-        # 1. url(r'^authors/(?P<pk>[^/.]+)/(?P<related_field>\w+)/$',
-        #         AuthorViewSet.as_view({'get': 'retrieve_related'}))
-        # 2. url(r'^authors/(?P<author_pk>[^/.]+)/bio/$',
-        #         AuthorBioViewSet.as_view({'get': 'retrieve'}))
-        # So, if related_link_url_kwarg == 'pk' it adds 'related_field' parameter to reverse()
-        if self.related_link_url_kwarg == "pk":
-            related_kwargs = self_kwargs
-        else:
-            related_kwargs = {
-                self.related_link_url_kwarg: kwargs[self.related_link_lookup_field]
-            }
-
-        related_link = self.get_url(
-            "related", self.related_link_view_name, related_kwargs, request
-        )
-
-        if self_link:
-            return_data.update({"self": self_link})
-        if related_link:
-            return_data.update({"related": related_link})
-        return return_data
 
 
 class HyperlinkedRelatedField(HyperlinkedMixin, SkipDataMixin, RelatedField):
