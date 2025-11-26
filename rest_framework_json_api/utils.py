@@ -31,50 +31,32 @@ def get_resource_name(context, expand_polymorphic_types=False):
     """
     from rest_framework_json_api.serializers import PolymorphicModelSerializer
 
-    view = context.get("view")
+    view = context.get('view', None)
+    serializer = context.get('serializer', None)
 
-    # Sanity check to make sure we have a view.
-    if not view:
-        return None
+    if serializer is not None:
+        if expand_polymorphic_types and isinstance(serializer, PolymorphicModelSerializer):
+            serializer = serializer.get_polymorphic_serializer_for_instance(serializer.instance)
+        
+        json_api_meta = getattr(serializer, 'JSONAPIMeta', None)
+        meta = getattr(serializer, 'Meta', None)
+        
+        if hasattr(json_api_meta, 'resource_name'):
+            return json_api_meta.resource_name
+        elif hasattr(meta, 'resource_name'):
+            return meta.resource_name
+        elif hasattr(meta, 'model'):
+            return get_resource_type_from_model(meta.model)
 
-    # Check to see if there is a status code and return early
-    # with the resource_name value of `errors`.
-    try:
-        code = str(view.response.status_code)
-    except (AttributeError, ValueError):
-        pass
-    else:
-        if code.startswith("4") or code.startswith("5"):
-            return "errors"
+    if view is not None and hasattr(view, 'get_queryset'):
+        queryset = view.get_queryset()
+        if queryset is not None:
+            return get_resource_type_from_queryset(queryset)
 
-    try:
-        resource_name = view.resource_name
-    except AttributeError:
-        try:
-            if "kwargs" in context and "related_field" in context["kwargs"]:
-                serializer = view.get_related_serializer_class()
-            else:
-                serializer = view.get_serializer_class()
-            if expand_polymorphic_types and issubclass(
-                serializer, PolymorphicModelSerializer
-            ):
-                return serializer.get_polymorphic_types()
-            else:
-                return get_resource_type_from_serializer(serializer)
-        except AttributeError:
-            try:
-                resource_name = get_resource_type_from_model(view.model)
-            except AttributeError:
-                resource_name = view.__class__.__name__
+    if view is not None and hasattr(view, 'model'):
+        return get_resource_type_from_model(view.model)
 
-            if not isinstance(resource_name, str):
-                # The resource name is not a string - return as is
-                return resource_name
-
-            # the name was calculated automatically from the view > pluralize and format
-            resource_name = format_resource_type(resource_name)
-
-    return resource_name
+    raise APIException(_('Could not resolve resource name for this request.'))
 
 
 def get_serializer_fields(serializer):
