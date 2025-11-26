@@ -38,7 +38,8 @@ class SkipDataMixin:
         super().__init__(*args, **kwargs)
 
     def get_attribute(self, instance):
-        raise SkipField
+        """Skip fetching the attribute to save SQL queries and improve performance"""
+        raise SkipField()
 
     def to_representation(self, *args):
         raise NotImplementedError
