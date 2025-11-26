@@ -377,10 +377,6 @@ def format_drf_errors(response, context, exc):
     errors = []
     # handle generic errors. ValidationError('test') in a view for example
     if isinstance(response.data, list):
-        for message in response.data:
-            errors.extend(format_error_object(message, "/data", response))
-    # handle all errors thrown from serializers
-    else:
         # Avoid circular deps
         from rest_framework import generics
 
@@ -418,6 +414,9 @@ def format_drf_errors(response, context, exc):
                 errors.extend(format_error_object(error, pointer, response))
             else:
                 errors.extend(format_error_object(error, pointer, response))
+    else:
+        for message in response.data:
+            errors.extend(format_error_object(message, "/data", response))
 
     context["view"].resource_name = "errors"
     response.data = errors
