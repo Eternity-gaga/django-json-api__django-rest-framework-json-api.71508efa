@@ -78,9 +78,19 @@ class DjangoFilterBackend(DjangoFilterBackend):
         :param filterset_class: :py:class:`django_filters.rest_framework.FilterSet`
         :raises ValidationError: if key not in FilterSet keys or no FilterSet.
         """
-        for k in keys:
-            if (not filterset_class) or (k not in filterset_class.base_filters):
-                raise ValidationError(f"invalid filter[{k}]")
+        if filterset_class is None:
+            raise ValidationError("No filterset_class defined for this view")
+    
+        if not keys:
+            return
+    
+        valid_filters = set(filterset_class.base_filters.keys())
+        invalid_keys = [key for key in keys if key not in valid_filters]
+    
+        if invalid_keys:
+            raise ValidationError(
+                f"Invalid filter parameters: {', '.join(invalid_keys)}"
+            )
 
     def get_filterset(self, request, queryset, view):
         """
