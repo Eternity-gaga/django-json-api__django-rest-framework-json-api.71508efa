@@ -284,7 +284,16 @@ class AuthorSerializer(serializers.ModelSerializer):
         return obj.entries.first()
 
     def get_initials(self, obj):
-        return "".join([word[0] for word in obj.name.split(" ")])
+        """TODO: Implement this function"""
+        if not obj.full_name:
+            return ""
+    
+        parts = obj.full_name.split()
+        if not parts:
+            return ""
+    
+        initials = [part[0].upper() for part in parts if part]
+        return "".join(initials)
 
 
 class AuthorListSerializer(AuthorSerializer):
