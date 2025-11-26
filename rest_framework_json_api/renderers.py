@@ -421,10 +421,6 @@ class JSONRenderer(renderers.JSONRenderer):
             serializer = serializer.child
 
         data = {}
-        if getattr(serializer, "get_root_meta", None):
-            json_api_meta = serializer.get_root_meta(resource, many)
-            assert isinstance(json_api_meta, dict), "get_root_meta must return a dict"
-            data.update(json_api_meta)
         return data
 
     @classmethod
