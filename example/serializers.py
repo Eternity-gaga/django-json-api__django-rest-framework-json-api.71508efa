@@ -353,12 +353,12 @@ class ArtProjectSerializer(BaseProjectSerializer):
 
 
 class ResearchProjectSerializer(BaseProjectSerializer):
-    # testing exclusive related field on inherited polymorphic model
     lab_results = relations.ResourceRelatedField(many=True, read_only=True)
+
 
     class Meta:
         model = ResearchProject
-        exclude = ("polymorphic_ctype",)
+        exclude = 'polymorphic_ctype',
 
 
 class LabResultsSerializer(serializers.ModelSerializer):
