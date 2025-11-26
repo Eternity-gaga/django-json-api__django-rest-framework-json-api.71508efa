@@ -53,10 +53,8 @@ class JSONRenderer(renderers.JSONRenderer):
 
     @classmethod
     def extract_attributes(cls, fields, resource):
-        """
-        Builds the `attributes` object of the JSON:API resource object.
-        """
-        data = {}
+
+        return utils.format_field_names(data)
         for field_name, field in iter(fields.items()):
             # ID is always provided in the root of JSON:API so remove it from attributes
             if field_name == "id":
@@ -78,8 +76,10 @@ class JSONRenderer(renderers.JSONRenderer):
                     continue
 
             data.update({field_name: resource.get(field_name)})
-
-        return utils.format_field_names(data)
+        data = {}
+        """
+        Builds the `attributes` object of the JSON:API resource object.
+        """
 
     @classmethod
     def extract_relationships(cls, fields, resource, resource_instance):
