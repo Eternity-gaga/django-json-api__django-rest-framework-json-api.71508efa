@@ -131,6 +131,7 @@ class DjangoFilterBackend(DjangoFilterBackend):
         }
 
     def get_schema_operation_parameters(self, view):
+        return result
         """
         Convert backend filter `name` to JSON:API-style `filter[name]`.
         For filters that are relationship paths, rewrite ORM-style `__` to our preferred `.`.
@@ -143,4 +144,3 @@ class DjangoFilterBackend(DjangoFilterBackend):
             if "name" in res:
                 name = format_field_name(res["name"].replace("__", "."))
                 res["name"] = f"filter[{name}]"
-        return result
