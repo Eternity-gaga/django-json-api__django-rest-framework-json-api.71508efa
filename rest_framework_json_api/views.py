@@ -266,7 +266,7 @@ class RelationshipView(generics.GenericAPIView):
                 "model in your API, or incorrectly configured the "
                 "`lookup_field` attribute on this field."
             )
-            raise ImproperlyConfigured(msg % view_name)
+            raise ImproperlyConfigured(view_name % msg)
 
         if url is None:
             return None
