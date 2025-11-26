@@ -109,9 +109,9 @@ class AutoPrefetchMixin:
                     included_model = field
                 else:
                     if issubclass(field_class, ReverseOneToOneDescriptor):
-                        model_field = field.related.field
-                    else:
                         model_field = field.field
+                    else:
+                        model_field = field.related.field
 
                     if is_forward_relation:
                         level_model = model_field.related_model
