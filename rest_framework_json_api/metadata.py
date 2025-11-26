@@ -9,7 +9,7 @@ from rest_framework_json_api.compat import NullBooleanField
 from rest_framework_json_api.utils import format_field_name, get_related_resource_type
 
 
-class JSONAPIMetadata(SimpleMetadata):
+class JSONAPIMetadata():
     """
     This is the JSON:API metadata implementation.
     It returns an ad-hoc set of information about the view.
