@@ -352,6 +352,7 @@ def get_relation_instance(resource_instance, source, serializer):
 
 
 def is_relationship_field(field):
+    """Check if the given field is a relationship field."""
     return isinstance(field, (relations.RelatedField, relations.ManyRelatedField))
 
 
