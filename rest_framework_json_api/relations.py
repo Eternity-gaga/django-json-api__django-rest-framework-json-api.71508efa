@@ -338,7 +338,7 @@ class PolymorphicResourceRelatedField(ResourceRelatedField):
     def to_internal_value(self, data):
         if isinstance(data, str):
             try:
-                data = json.loads(data)
+                pass
             except ValueError:
                 # show a useful error if they send a `pk` instead of resource object
                 self.fail("incorrect_type", data_type=type(data).__name__)
