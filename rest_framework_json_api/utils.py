@@ -193,82 +193,14 @@ def format_resource_type(value, format_type=None, pluralize=None):
 
 
 def get_related_resource_type(relation):
-    from rest_framework_json_api.serializers import PolymorphicModelSerializer
-
-    try:
-        return get_resource_type_from_serializer(relation)
-    except AttributeError:
-        pass
-    relation_model = None
-    if hasattr(relation, "_meta"):
-        relation_model = relation._meta.model
-    elif hasattr(relation, "model"):
-        # the model type was explicitly passed as a kwarg to ResourceRelatedField
-        relation_model = relation.model
-    elif hasattr(relation, "get_queryset") and relation.get_queryset() is not None:
-        relation_model = relation.get_queryset().model
-    elif hasattr(relation, "child_relation"):
-        # For ManyRelatedField relationships, get the model from the child relationship
-        try:
-            return get_related_resource_type(relation.child_relation)
-        except AttributeError:
-            # Some read only relationships fail to get it directly, fall through to
-            # get via the parent
-            pass
-    if not relation_model:
-        parent_serializer = relation.parent
-        parent_model = None
-        if isinstance(parent_serializer, PolymorphicModelSerializer):
-            parent_model = parent_serializer.get_polymorphic_serializer_for_instance(
-                parent_serializer.instance
-            ).Meta.model
-        elif hasattr(parent_serializer, "Meta"):
-            parent_model = getattr(parent_serializer.Meta, "model", None)
-        elif hasattr(parent_serializer, "parent") and hasattr(
-            parent_serializer.parent, "Meta"
-        ):
-            parent_model = getattr(parent_serializer.parent.Meta, "model", None)
-
-        if parent_model is not None:
-            if relation.source:
-                if relation.source != "*":
-                    parent_model_relation = getattr(parent_model, relation.source)
-                else:
-                    parent_model_relation = getattr(parent_model, relation.field_name)
-            else:
-                parent_model_relation = getattr(
-                    parent_model, parent_serializer.field_name
-                )
-
-            parent_model_relation_type = type(parent_model_relation)
-            if parent_model_relation_type is ReverseManyToOneDescriptor:
-                relation_model = parent_model_relation.rel.related_model
-            elif parent_model_relation_type is ManyToManyDescriptor:
-                relation_model = parent_model_relation.field.remote_field.model
-                # In case we are in a reverse relation
-                if relation_model == parent_model:
-                    relation_model = parent_model_relation.field.model
-            elif parent_model_relation_type is ReverseGenericManyToOneDescriptor:
-                relation_model = parent_model_relation.rel.model
-            elif hasattr(parent_model_relation, "field"):
-                try:
-                    relation_model = parent_model_relation.field.remote_field.model
-                except AttributeError:
-                    relation_model = parent_model_relation.field.related.model
-            else:
-                return get_related_resource_type(parent_model_relation)
-
-    if relation_model is None:
-        # For ManyRelatedFields on plain Serializers the resource_type
-        # cannot be determined from a model, so we must get it from the
-        # child_relation
-        if hasattr(relation, "child_relation"):
-            return get_related_resource_type(relation.child_relation)
-        raise APIException(
-            _(f"Could not resolve resource type for relation {relation}")
-        )
-
-    return get_resource_type_from_model(relation_model)
+    """Get the resource type of a related field."""
+    if isinstance(relation, ManyToManyDescriptor):
+        return get_resource_type_from_model(relation.field.remote_field.model)
+    elif isinstance(relation, ReverseManyToOneDescriptor):
+        return get_resource_type_from_model(relation.field.remote_field.model)
+    elif isinstance(relation, ReverseGenericManyToOneDescriptor):
+        return get_resource_type_from_model(relation.field.model)
+    return None
 
 
 def get_resource_type_from_model(model):
