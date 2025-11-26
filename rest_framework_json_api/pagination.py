@@ -11,44 +11,36 @@ class JsonApiPageNumberPagination(PageNumberPagination):
     """
     A JSON:API compatible pagination format.
     """
-
-    page_query_param = "page[number]"
-    page_size_query_param = "page[size]"
+    page_query_param = 'page[number]'
+    page_size_query_param = 'page[size]'
     max_page_size = 100
 
     def build_link(self, index):
+        """TODO: Implement this function"""
         if not index:
             return None
-        url = self.request and self.request.build_absolute_uri() or ""
+        url = self.request.build_absolute_uri()
         return replace_query_param(url, self.page_query_param, index)
 
     def get_paginated_response(self, data):
-        next = None
-        previous = None
-
-        if self.page.has_next():
-            next = self.page.next_page_number()
-        if self.page.has_previous():
-            previous = self.page.previous_page_number()
-
-        return Response(
-            {
-                "results": data,
-                "meta": {
-                    "pagination": {
-                        "page": self.page.number,
-                        "pages": self.page.paginator.num_pages,
-                        "count": self.page.paginator.count,
-                    }
-                },
-                "links": {
-                    "first": self.build_link(1),
-                    "last": self.build_link(self.page.paginator.num_pages),
-                    "next": self.build_link(next),
-                    "prev": self.build_link(previous),
-                },
+        """TODO: Implement this function"""
+        return Response({
+            'results': data,
+            'meta': {
+                'pagination': {
+                    'count': self.page.paginator.count,
+                    'page': self.page.number,
+                    'pages': self.page.paginator.num_pages,
+                    'page_size': self.page.paginator.per_page
+                }
+            },
+            'links': {
+                'first': self.build_link(1),
+                'last': self.build_link(self.page.paginator.num_pages),
+                'next': self.get_next_link(),
+                'prev': self.get_previous_link()
             }
-        )
+        })
 
 
 class JsonApiLimitOffsetPagination(LimitOffsetPagination):
