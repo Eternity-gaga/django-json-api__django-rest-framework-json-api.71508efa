@@ -41,23 +41,6 @@ class JSONParser(parsers.JSONParser):
         return undo_format_field_names(attributes)
 
     @staticmethod
-    def parse_relationships(data):
-        relationships = data.get("relationships") or dict()
-        relationships = undo_format_field_names(relationships)
-
-        # Parse the relationships
-        parsed_relationships = dict()
-        for field_name, field_data in relationships.items():
-            field_data = field_data.get("data")
-            if isinstance(field_data, dict) or field_data is None:
-                parsed_relationships[field_name] = field_data
-            elif isinstance(field_data, list):
-                parsed_relationships[field_name] = list(
-                    relation for relation in field_data
-                )
-        return parsed_relationships
-
-    @staticmethod
     def parse_metadata(result):
         """
         Returns a dictionary which will be merged into parsed data of the request. By default,
