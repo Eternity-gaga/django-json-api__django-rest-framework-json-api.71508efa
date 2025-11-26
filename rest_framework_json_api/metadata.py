@@ -73,8 +73,6 @@ class JSONAPIMetadata(SimpleMetadata):
         metadata["allowed_methods"] = view.allowed_methods
         if hasattr(view, "get_serializer"):
             actions = self.determine_actions(request, view)
-            if actions:
-                metadata["actions"] = actions
         return metadata
 
     def get_serializer_info(self, serializer):
