@@ -61,48 +61,40 @@ class JsonApiLimitOffsetPagination(LimitOffsetPagination):
         http://api.example.org/accounts/?page[offset]=400&page[limit]=100
 
     """
-
-    limit_query_param = "page[limit]"
-    offset_query_param = "page[offset]"
+    limit_query_param = 'page[limit]'
+    offset_query_param = 'page[offset]'
     max_limit = 100
 
     def get_last_link(self):
+        """Return the last page link"""
         if self.count == 0:
             return None
-
+        offset = self.count - self.limit if (self.count - self.limit) >= 0 else 0
         url = self.request.build_absolute_uri()
         url = replace_query_param(url, self.limit_query_param, self.limit)
-
-        offset = (self.count // self.limit) * self.limit
-
-        if offset <= 0:
-            return remove_query_param(url, self.offset_query_param)
-
         return replace_query_param(url, self.offset_query_param, offset)
 
     def get_first_link(self):
-        if self.count == 0:
-            return None
-
+        """Return the first page link"""
         url = self.request.build_absolute_uri()
-        return remove_query_param(url, self.offset_query_param)
+        url = replace_query_param(url, self.limit_query_param, self.limit)
+        return replace_query_param(url, self.offset_query_param, 0)
 
     def get_paginated_response(self, data):
-        return Response(
-            {
-                "results": data,
-                "meta": {
-                    "pagination": {
-                        "count": self.count,
-                        "limit": self.limit,
-                        "offset": self.offset,
-                    }
-                },
-                "links": {
-                    "first": self.get_first_link(),
-                    "last": self.get_last_link(),
-                    "next": self.get_next_link(),
-                    "prev": self.get_previous_link(),
-                },
+        """Return a paginated JSON:API style response"""
+        return Response({
+            'results': data,
+            'meta': {
+                'pagination': {
+                    'count': self.count,
+                    'limit': self.limit,
+                    'offset': self.offset,
+                }
+            },
+            'links': {
+                'first': self.get_first_link(),
+                'last': self.get_last_link(),
+                'next': self.get_next_link(),
+                'prev': self.get_previous_link(),
             }
-        )
+        })
