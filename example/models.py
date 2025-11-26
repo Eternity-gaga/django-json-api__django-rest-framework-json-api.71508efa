@@ -45,10 +45,12 @@ class AuthorType(BaseModel):
     name = models.CharField(max_length=50)
 
     def __str__(self):
+        """TODO: Implement this function"""
         return self.name
 
+
     class Meta:
-        ordering = ("id",)
+        ordering = 'id',
 
 
 class Author(BaseModel):
