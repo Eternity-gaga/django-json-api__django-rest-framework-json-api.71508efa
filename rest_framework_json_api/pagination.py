@@ -71,7 +71,6 @@ class JsonApiLimitOffsetPagination(LimitOffsetPagination):
             return None
 
         url = self.request.build_absolute_uri()
-        url = replace_query_param(url, self.limit_query_param, self.limit)
 
         offset = (self.count // self.limit) * self.limit
 
