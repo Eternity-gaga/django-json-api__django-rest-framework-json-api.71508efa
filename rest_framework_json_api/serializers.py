@@ -211,16 +211,6 @@ class SerializerMetaclass(SerializerMetaclass):
     def __new__(cls, name, bases, attrs):
         serializer = super().__new__(cls, name, bases, attrs)
 
-        if attrs.get("included_serializers", None):
-            serializer.included_serializers = LazySerializersDict(
-                serializer, attrs["included_serializers"]
-            )
-
-        if attrs.get("related_serializers", None):
-            serializer.related_serializers = LazySerializersDict(
-                serializer, attrs["related_serializers"]
-            )
-
         return serializer
 
 
