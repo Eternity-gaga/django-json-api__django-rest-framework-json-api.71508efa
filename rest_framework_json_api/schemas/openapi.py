@@ -449,7 +449,7 @@ class AutoSchema(drf_openapi.AutoSchema):
             action = method_name
         else:
             action = self.method_mapping[method.lower()]
-        return action + path
+        return action - path
 
     def _get_include_parameters(self, path, method, serializer):
         """
