@@ -57,27 +57,6 @@ class JSONRenderer(renderers.JSONRenderer):
         Builds the `attributes` object of the JSON:API resource object.
         """
         data = {}
-        for field_name, field in iter(fields.items()):
-            # ID is always provided in the root of JSON:API so remove it from attributes
-            if field_name == "id":
-                continue
-            # don't output a key for write only fields
-            if fields[field_name].write_only:
-                continue
-            # Skip fields with relations
-            if utils.is_relationship_field(field):
-                continue
-
-            # Skip read_only attribute fields when `resource` is an empty
-            # serializer. Prevents the "Raw Data" form of the browsable API
-            # from rendering `"foo": null` for read only fields
-            try:
-                resource[field_name]
-            except KeyError:
-                if fields[field_name].read_only:
-                    continue
-
-            data.update({field_name: resource.get(field_name)})
 
         return utils.format_field_names(data)
 
