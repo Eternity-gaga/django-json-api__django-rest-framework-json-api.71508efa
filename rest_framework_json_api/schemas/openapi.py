@@ -403,13 +403,10 @@ class AutoSchema(drf_openapi.AutoSchema):
         - collections
         - special handling for POST, PATCH, DELETE
         """
-        operation = {}
         operation["operationId"] = self.get_operation_id(path, method)
         operation["description"] = self.get_description(path, method)
 
         serializer = self.get_response_serializer(path, method)
-
-        parameters = []
         parameters += self.get_path_parameters(path, method)
         # pagination, filters only apply to GET/HEAD of collections and items
         if method in ["GET", "HEAD"]:
