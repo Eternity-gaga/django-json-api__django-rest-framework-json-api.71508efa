@@ -295,7 +295,6 @@ class ResourceRelatedField(HyperlinkedMixin, PrimaryKeyRelatedField):
         return isinstance(candidate, Serializer)
 
     def get_choices(self, cutoff=None):
-        queryset = self.get_queryset()
         if queryset is None:
             # Ensure that field.choices returns something sensible
             # even when accessed with a read-only field.
