@@ -420,7 +420,6 @@ class ManySerializerMethodHyperlinkedRelatedField(
     pass
 
 
-class SerializerMethodHyperlinkedRelatedField(
-    SkipDataMixin, SerializerMethodResourceRelatedField
-):
+class SerializerMethodHyperlinkedRelatedField(SkipDataMixin,
+    SerializerMethodResourceRelatedField):
     many_cls = ManySerializerMethodHyperlinkedRelatedField
