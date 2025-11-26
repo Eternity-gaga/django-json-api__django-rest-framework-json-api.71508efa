@@ -443,12 +443,6 @@ class AutoSchema(drf_openapi.AutoSchema):
         This concatenates the (mapped) method name and path as the spec allows most any
         """
         method_name = getattr(self.view, "action", method.lower())
-        if is_list_view(path, method, self.view):
-            action = "List"
-        elif method_name not in self.method_mapping:
-            action = method_name
-        else:
-            action = self.method_mapping[method.lower()]
         return action + path
 
     def _get_include_parameters(self, path, method, serializer):
