@@ -132,29 +132,32 @@ class RelatedMixin:
     in "related_serializers".
     """
 
-    def retrieve_related(self, request, *args, **kwargs):
-        serializer_kwargs = {}
-        instance = self.get_related_instance()
+    def get_related_instance(self):
+        parent_obj = self.get_object()
+        parent_serializer_class = self.get_serializer_class()
+        parent_serializer = parent_serializer_class(parent_obj)
+        field_name = self.get_related_field_name()
+        field = parent_serializer.fields.get(field_name, None)
 
-        if hasattr(instance, "all"):
-            instance = instance.all()
+        if field is not None:
+            try:
+                instance = field.get_attribute(parent_obj)
+            except SkipField:
+                instance = get_attribute(parent_obj, field.source_attrs)
+            else:
+                if isinstance(instance, PKOnlyObject):
+                    # need whole object
+                    instance = get_attribute(parent_obj, field.source_attrs)
+            return instance
+        else:
+            try:
+                return getattr(parent_obj, field_name)
+            except AttributeError:
+                raise NotFound
 
-        if callable(instance):
-            instance = instance()
-
-        if instance is None:
-            return Response(data=None)
-
-        if isinstance(instance, Iterable):
-            serializer_kwargs["many"] = True
-
-        serializer = self.get_related_serializer(instance, **serializer_kwargs)
-        return Response(serializer.data)
-
-    def get_related_serializer(self, instance, **kwargs):
-        serializer_class = self.get_related_serializer_class()
-        kwargs.setdefault("context", self.get_serializer_context())
-        return serializer_class(instance, **kwargs)
+    def get_related_field_name(self):
+        field_name = self.kwargs["related_field"]
+        return undo_format_link_segment(field_name)
 
     def get_related_serializer_class(self):
         parent_serializer_class = self.get_serializer_class()
@@ -185,32 +188,29 @@ class RelatedMixin:
 
         return parent_serializer_class
 
-    def get_related_field_name(self):
-        field_name = self.kwargs["related_field"]
-        return undo_format_link_segment(field_name)
+    def get_related_serializer(self, instance, **kwargs):
+        serializer_class = self.get_related_serializer_class()
+        kwargs.setdefault("context", self.get_serializer_context())
+        return serializer_class(instance, **kwargs)
 
-    def get_related_instance(self):
-        parent_obj = self.get_object()
-        parent_serializer_class = self.get_serializer_class()
-        parent_serializer = parent_serializer_class(parent_obj)
-        field_name = self.get_related_field_name()
-        field = parent_serializer.fields.get(field_name, None)
+    def retrieve_related(self, request, *args, **kwargs):
+        serializer_kwargs = {}
+        instance = self.get_related_instance()
 
-        if field is not None:
-            try:
-                instance = field.get_attribute(parent_obj)
-            except SkipField:
-                instance = get_attribute(parent_obj, field.source_attrs)
-            else:
-                if isinstance(instance, PKOnlyObject):
-                    # need whole object
-                    instance = get_attribute(parent_obj, field.source_attrs)
-            return instance
-        else:
-            try:
-                return getattr(parent_obj, field_name)
-            except AttributeError:
-                raise NotFound
+        if hasattr(instance, "all"):
+            instance = instance.all()
+
+        if callable(instance):
+            instance = instance()
+
+        if instance is None:
+            return Response(data=None)
+
+        if isinstance(instance, Iterable):
+            serializer_kwargs["many"] = True
+
+        serializer = self.get_related_serializer(instance, **serializer_kwargs)
+        return Response(serializer.data)
 
 
 class ModelViewSet(
