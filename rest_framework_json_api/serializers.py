@@ -393,11 +393,11 @@ class PolymorphicModelSerializer(
         means that a serializer is missing in the class's `polymorphic_serializers` attribute.
         """
         try:
-            return cls._poly_model_serializer_map[instance._meta.model]
+            return cls._poly_model_serializer_map[instance.__class__]
         except KeyError:
             raise NotImplementedError(
                 "No polymorphic serializer has been found for model {}".format(
-                    instance._meta.model.__name__
+                    instance.__class__.__name__
                 )
             )
 
