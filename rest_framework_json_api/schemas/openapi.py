@@ -650,84 +650,89 @@ class AutoSchema(drf_openapi.AutoSchema):
         Non-attributes like related and identity fields, are moved to 'relationships'
         and 'links'.
         """
-        # TODO: remove attributes, etc. for relationshipView??
         required = []
-        attributes = {}
-        relationships = {}
-
-        for field in serializer.fields.values():
-            if isinstance(field, serializers.HyperlinkedIdentityField):
-                # the 'url' is not an attribute but rather a self.link, so don't map it here.
-                continue
-            if isinstance(field, serializers.HiddenField):
-                continue
-            if isinstance(
-                field,
-                (
-                    serializers.ManyRelatedField,
-                    ManySerializerMethodResourceRelatedField,
-                ),
-            ):
-                relationships[format_field_name(field.field_name)] = {
+        properties = {
+            "type": {
+                "type": "string",
+                "description": "The resource type",
+            },
+            "id": {
+                "type": "string",
+                "description": "The resource identifier",
+            }
+        }
+    
+        # Include type and id as required fields
+        required.extend(["type", "id"])
+    
+        attributes = {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": False
+        }
+    
+        relationships = {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": False
+        }
+    
+        links = {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": False
+        }
+    
+        # Process each field in the serializer
+        for field_name, field in serializer.fields.items():
+            field_name = format_field_name(field_name)
+        
+            if isinstance(field, (ManyRelatedField, ManySerializerMethodResourceRelatedField)):
+                # Handle to-many relationships
+                relationships["properties"][field_name] = {
                     "$ref": "#/components/schemas/reltomany"
                 }
-                continue
-            if isinstance(field, serializers.RelatedField):
-                relationships[format_field_name(field.field_name)] = {
+            elif field_name in getattr(serializer, 'included_serializers', {}):
+                # Handle included serializers (to-one relationships)
+                relationships["properties"][field_name] = {
                     "$ref": "#/components/schemas/reltoone"
                 }
-                continue
-            if field.field_name == "id":
-                # ID is always provided in the root of JSON:API and removed from the
-                # attributes in JSONRenderer.
-                continue
-
-            if field.required:
-                required.append(format_field_name(field.field_name))
-
-            schema = self.map_field(field)
-            if field.read_only:
-                schema["readOnly"] = True
-            if field.write_only:
-                schema["writeOnly"] = True
-            if field.allow_null:
-                schema["nullable"] = True
-            if field.default and field.default != empty:
-                schema["default"] = field.default
-            if field.help_text:
-                # Ensure django gettext_lazy is rendered correctly
-                schema["description"] = str(field.help_text)
-            self.map_field_validators(field, schema)
-
-            attributes[format_field_name(field.field_name)] = schema
-
-        result = {
+            elif field_name in getattr(serializer, 'related_serializers', {}):
+                # Handle related serializers (to-one relationships)
+                relationships["properties"][field_name] = {
+                    "$ref": "#/components/schemas/reltoone"
+                }
+            elif field_name == 'links':
+                # Handle links field
+                links["properties"] = self._map_links_field(field)
+            else:
+                # Handle regular attributes
+                if field_name not in ['id', 'type'] and not field.write_only:
+                    field_schema = self._map_field(field)
+                    if field.required:
+                        if "required" not in attributes:
+                            attributes["required"] = []
+                        attributes["required"].append(field_name)
+                    attributes["properties"][field_name] = field_schema
+    
+        # Only include attributes if there are any
+        if attributes["properties"]:
+            properties["attributes"] = attributes
+    
+        # Only include relationships if there are any
+        if relationships["properties"]:
+            properties["relationships"] = relationships
+    
+        # Only include links if there are any
+        if links["properties"]:
+            properties["links"] = links
+    
+        return {
             "type": "object",
-            "required": ["type", "id"],
-            "additionalProperties": False,
-            "properties": {
-                "type": {"$ref": "#/components/schemas/type"},
-                "id": {"$ref": "#/components/schemas/id"},
-                "links": {
-                    "type": "object",
-                    "properties": {"self": {"$ref": "#/components/schemas/link"}},
-                },
-            },
+            "required": required,
+            "properties": properties,
+            "additionalProperties": False
         }
-        if attributes:
-            result["properties"]["attributes"] = {
-                "type": "object",
-                "properties": attributes,
-            }
-            if required:
-                result["properties"]["attributes"]["required"] = required
-
-        if relationships:
-            result["properties"]["relationships"] = {
-                "type": "object",
-                "properties": relationships,
-            }
-        return result
 
     def _add_async_response(self, operation):
         """
