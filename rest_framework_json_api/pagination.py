@@ -17,9 +17,11 @@ class JsonApiPageNumberPagination(PageNumberPagination):
     max_page_size = 100
 
     def build_link(self, index):
-        if not index:
+        """TODO: Implement this function"""
+        if index is None:
             return None
-        url = self.request and self.request.build_absolute_uri() or ""
+        
+        url = self.request.build_absolute_uri()
         return replace_query_param(url, self.page_query_param, index)
 
     def get_paginated_response(self, data):
