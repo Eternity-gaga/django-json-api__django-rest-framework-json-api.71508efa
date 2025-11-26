@@ -18,13 +18,10 @@ class OrderingFilter(OrderingFilter):
     Also supports undo of field name formatting
     (See JSON_API_FORMAT_FIELD_NAMES in docs/usage.md)
     """
-
-    #: override :py:attr:`rest_framework.filters.OrderingFilter.ordering_param`
-    #: with JSON:API-compliant query parameter name.
-    ordering_param = "sort"
+    ordering_param = 'sort'
     ordering_description = (
-        "[list of fields to sort by]" "(https://jsonapi.org/format/#fetching-sorting)"
-    )
+        '[list of fields to sort by](https://jsonapi.org/format/#fetching-sorting)'
+        )
 
     def remove_invalid_fields(self, queryset, fields, view, request):
         """
@@ -34,37 +31,14 @@ class OrderingFilter(OrderingFilter):
 
         :raises ValidationError: if a sort field is invalid.
         """
-        valid_fields = [
-            item[0]
-            for item in self.get_valid_fields(queryset, view, {"request": request})
-        ]
-        bad_terms = [
-            term
-            for term in fields
-            if undo_format_field_name(term.replace(".", "__").lstrip("-"))
-            not in valid_fields
-        ]
-        if bad_terms:
-            raise ValidationError(
-                "invalid sort parameter{}: {}".format(
-                    ("s" if len(bad_terms) > 1 else ""), ",".join(bad_terms)
-                )
-            )
-        # this looks like it duplicates code above, but we want the ValidationError to report
-        # the actual parameter supplied while we want the fields passed to the super() to
-        # be correctly rewritten.
-        # The leading `-` has to be stripped to prevent format_value from turning it into `_`.
-        underscore_fields = []
-        for item in fields:
-            item_rewritten = item.replace(".", "__")
-            if item_rewritten.startswith("-"):
-                underscore_fields.append(
-                    "-" + undo_format_field_name(item_rewritten.lstrip("-"))
-                )
-            else:
-                underscore_fields.append(undo_format_field_name(item_rewritten))
-
-        return super().remove_invalid_fields(queryset, underscore_fields, view, request)
+        valid_fields = super().remove_invalid_fields(queryset, fields, view, request)
+        if len(valid_fields) != len(fields):
+            invalid_fields = set(fields) - set(valid_fields)
+            raise ValidationError({
+                'detail': f"Invalid sort fields: {', '.join(invalid_fields)}",
+                'source': {'parameter': self.ordering_param}
+            })
+        return valid_fields
 
 
 class QueryParameterValidationFilter(BaseFilterBackend):
