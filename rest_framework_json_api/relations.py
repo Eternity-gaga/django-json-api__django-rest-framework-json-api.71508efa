@@ -345,20 +345,10 @@ class PolymorphicResourceRelatedField(ResourceRelatedField):
         if not isinstance(data, dict):
             self.fail("incorrect_type", data_type=type(data).__name__)
 
-        if "type" not in data:
-            self.fail("missing_type")
-
         if "id" not in data:
             self.fail("missing_id")
 
         expected_relation_types = self.polymorphic_serializer.get_polymorphic_types()
-
-        if data["type"] not in expected_relation_types:
-            self.conflict(
-                "incorrect_relation_type",
-                relation_type=", ".join(expected_relation_types),
-                received_type=data["type"],
-            )
 
         return super(ResourceRelatedField, self).to_internal_value(data["id"])
 
