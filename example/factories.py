@@ -35,13 +35,14 @@ class AuthorTypeFactory(factory.django.DjangoModelFactory):
 
 
 class AuthorFactory(factory.django.DjangoModelFactory):
+
+
     class Meta:
         model = Author
-
     name = factory.LazyAttribute(lambda x: faker.name())
     email = factory.LazyAttribute(lambda x: faker.email())
-
-    bio = factory.RelatedFactory("example.factories.AuthorBioFactory", "author")
+    bio = factory.RelatedFactory('example.factories.AuthorBioFactory', 'author'
+        )
     author_type = factory.SubFactory(AuthorTypeFactory)
 
 
