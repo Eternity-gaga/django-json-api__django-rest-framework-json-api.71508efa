@@ -52,36 +52,6 @@ class JSONRenderer(renderers.JSONRenderer):
     format = "vnd.api+json"
 
     @classmethod
-    def extract_attributes(cls, fields, resource):
-        """
-        Builds the `attributes` object of the JSON:API resource object.
-        """
-        data = {}
-        for field_name, field in iter(fields.items()):
-            # ID is always provided in the root of JSON:API so remove it from attributes
-            if field_name == "id":
-                continue
-            # don't output a key for write only fields
-            if fields[field_name].write_only:
-                continue
-            # Skip fields with relations
-            if utils.is_relationship_field(field):
-                continue
-
-            # Skip read_only attribute fields when `resource` is an empty
-            # serializer. Prevents the "Raw Data" form of the browsable API
-            # from rendering `"foo": null` for read only fields
-            try:
-                resource[field_name]
-            except KeyError:
-                if fields[field_name].read_only:
-                    continue
-
-            data.update({field_name: resource.get(field_name)})
-
-        return utils.format_field_names(data)
-
-    @classmethod
     def extract_relationships(cls, fields, resource, resource_instance):
         """
         Builds the relationships top level object based on related serializers.
@@ -408,23 +378,6 @@ class JSONRenderer(renderers.JSONRenderer):
         data = {}
         for field_name in meta_fields:
             data.update({field_name: resource.get(field_name)})
-        return data
-
-    @classmethod
-    def extract_root_meta(cls, serializer, resource):
-        """
-        Calls a `get_root_meta` function on a serializer, if it exists.
-        """
-        many = False
-        if hasattr(serializer, "child"):
-            many = True
-            serializer = serializer.child
-
-        data = {}
-        if getattr(serializer, "get_root_meta", None):
-            json_api_meta = serializer.get_root_meta(resource, many)
-            assert isinstance(json_api_meta, dict), "get_root_meta must return a dict"
-            data.update(json_api_meta)
         return data
 
     @classmethod
