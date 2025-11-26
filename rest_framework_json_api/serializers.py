@@ -359,9 +359,8 @@ class PolymorphicSerializerMetaclass(SerializerMetaclass):
         return new_class
 
 
-class PolymorphicModelSerializer(
-    ModelSerializer, metaclass=PolymorphicSerializerMetaclass
-):
+class PolymorphicModelSerializer(ModelSerializer, metaclass=
+    PolymorphicSerializerMetaclass):
     """
     A serializer for polymorphic models.
     Useful for "lazy" parent models. Leaves should be represented with a regular serializer.
@@ -371,19 +370,13 @@ class PolymorphicModelSerializer(
         """
         Return an exhaustive list of the polymorphic serializer fields.
         """
-        if self.instance not in (None, []):
-            if not isinstance(self.instance, QuerySet):
-                serializer_class = self.get_polymorphic_serializer_for_instance(
-                    self.instance
-                )
-                return serializer_class(
-                    self.instance, context=self.context
-                ).get_fields()
-            else:
-                raise Exception(
-                    "Cannot get fields from a polymorphic serializer given a queryset"
-                )
-        return super().get_fields()
+        fields = super().get_fields()
+        for serializer in self.polymorphic_serializers:
+            serializer_fields = serializer().get_fields()
+            for field_name, field in serializer_fields.items():
+                if field_name not in fields:
+                    fields[field_name] = field
+        return fields
 
     @classmethod
     def get_polymorphic_serializer_for_instance(cls, instance):
@@ -392,13 +385,12 @@ class PolymorphicModelSerializer(
         Raise `NotImplementedError` if no serializer is found for the given model. This usually
         means that a serializer is missing in the class's `polymorphic_serializers` attribute.
         """
+        model = instance if isinstance(instance, type) else instance.__class__
         try:
-            return cls._poly_model_serializer_map[instance._meta.model]
+            return cls._poly_model_serializer_map[model]
         except KeyError:
             raise NotImplementedError(
-                "No polymorphic serializer has been found for model {}".format(
-                    instance._meta.model.__name__
-                )
+                f"No serializer found for model {model.__name__}"
             )
 
     @classmethod
@@ -412,9 +404,7 @@ class PolymorphicModelSerializer(
             return cls._poly_serializer_model_map[serializer]
         except KeyError:
             raise NotImplementedError(
-                "No polymorphic model has been found for serializer {}".format(
-                    serializer.__name__
-                )
+                f"No model found for serializer {serializer.__name__}"
             )
 
     @classmethod
@@ -428,7 +418,7 @@ class PolymorphicModelSerializer(
             return cls._poly_type_serializer_map[obj_type]
         except KeyError:
             raise NotImplementedError(
-                f"No polymorphic serializer has been found for type {obj_type}"
+                f"No serializer found for type {obj_type}"
             )
 
     @classmethod
@@ -438,43 +428,34 @@ class PolymorphicModelSerializer(
         Raise `NotImplementedError` if no model is found for the given type. This usually
         means that a serializer is missing in the class's `polymorphic_serializers` attribute.
         """
-        return cls.get_polymorphic_model_for_serializer(
-            cls.get_polymorphic_serializer_for_type(obj_type)
-        )
+        serializer = cls.get_polymorphic_serializer_for_type(obj_type)
+        return cls.get_polymorphic_model_for_serializer(serializer)
 
     @classmethod
     def get_polymorphic_types(cls):
         """
         Return the list of accepted types.
         """
-        return cls._poly_type_serializer_map.keys()
+        return list(cls._poly_type_serializer_map.keys())
 
     def to_representation(self, instance):
         """
         Retrieve the appropriate polymorphic serializer and use this to handle representation.
         """
-        serializer_class = self.get_polymorphic_serializer_for_instance(instance)
-        return serializer_class(instance, context=self.context).to_representation(
-            instance
-        )
+        serializer = self.get_polymorphic_serializer_for_instance(instance)
+        return serializer(instance=instance, context=self.context).to_representation(instance)
 
     def to_internal_value(self, data):
         """
         Ensure that the given type is one of the expected polymorphic types, then retrieve the
         appropriate polymorphic serializer and use this to handle internal value.
         """
-        received_type = data.get("type")
-        expected_types = self.get_polymorphic_types()
-        if received_type not in expected_types:
-            raise Conflict(
-                "Incorrect relation type. Expected on of [{expected_types}], "
-                "received {received_type}.".format(
-                    expected_types=", ".join(expected_types),
-                    received_type=received_type,
-                )
-            )
-        serializer_class = self.get_polymorphic_serializer_for_type(received_type)
-        self.__class__ = serializer_class
-        return serializer_class(
-            self.instance, data, context=self.context, partial=self.partial
-        ).to_internal_value(data)
+        if 'type' not in data:
+            raise ParseError("Polymorphic serializer requires 'type' field in data")
+        
+        obj_type = data['type']
+        if obj_type not in self._poly_type_serializer_map:
+            raise ParseError(f"Invalid type '{obj_type}' for polymorphic serializer")
+            
+        serializer = self.get_polymorphic_serializer_for_type(obj_type)
+        return serializer(context=self.context).to_internal_value(data)
