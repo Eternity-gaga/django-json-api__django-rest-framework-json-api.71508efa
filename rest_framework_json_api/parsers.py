@@ -8,7 +8,7 @@ from rest_framework_json_api import exceptions, renderers
 from rest_framework_json_api.utils import get_resource_name, undo_format_field_names
 
 
-class JSONParser(parsers.JSONParser):
+class JSONParser():
     """
     Similar to `JSONRenderer`, the `JSONParser` you may override the following methods if you
     need highly custom parsing control.
