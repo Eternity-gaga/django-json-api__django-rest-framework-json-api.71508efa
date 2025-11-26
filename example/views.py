@@ -259,7 +259,7 @@ class CompanyViewset(ModelViewSet):
 
 
 class ProjectViewset(ModelViewSet):
-    queryset = Project.objects.all().order_by("pk")
+    queryset = Project.objects.all().order_by('pk')
     serializer_class = ProjectSerializer
 
 
