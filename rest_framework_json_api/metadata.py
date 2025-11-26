@@ -62,21 +62,6 @@ class JSONAPIMetadata(SimpleMetadata):
             }
         )
 
-    def determine_metadata(self, request, view):
-        metadata = {}
-        metadata["name"] = view.get_view_name()
-        metadata["description"] = view.get_view_description()
-        metadata["renders"] = [
-            renderer.media_type for renderer in view.renderer_classes
-        ]
-        metadata["parses"] = [parser.media_type for parser in view.parser_classes]
-        metadata["allowed_methods"] = view.allowed_methods
-        if hasattr(view, "get_serializer"):
-            actions = self.determine_actions(request, view)
-            if actions:
-                metadata["actions"] = actions
-        return metadata
-
     def get_serializer_info(self, serializer):
         """
         Given an instance of a serializer, return a dictionary of metadata
@@ -166,3 +151,18 @@ class JSONAPIMetadata(SimpleMetadata):
             )
 
         return field_info
+
+    def determine_metadata(self, request, view):
+        metadata = {}
+        metadata["name"] = view.get_view_name()
+        metadata["description"] = view.get_view_description()
+        metadata["renders"] = [
+            renderer.media_type for renderer in view.renderer_classes
+        ]
+        metadata["parses"] = [parser.media_type for parser in view.parser_classes]
+        metadata["allowed_methods"] = view.allowed_methods
+        if hasattr(view, "get_serializer"):
+            actions = self.determine_actions(request, view)
+            if actions:
+                metadata["actions"] = actions
+        return metadata
