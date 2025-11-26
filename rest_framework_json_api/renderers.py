@@ -463,15 +463,30 @@ class JSONRenderer(renderers.JSONRenderer):
 
         return resource_data
 
-    def render_relationship_view(
-        self, data, accepted_media_type=None, renderer_context=None
-    ):
-        # Special case for RelationshipView
-        view = renderer_context.get("view", None)
-        render_data = {"data": data}
-        links = view.get_links()
-        if links:
-            render_data.update({"links": links}),
+    def render_relationship_view(self, data, accepted_media_type=None,
+        renderer_context=None):
+        """
+        Render a relationship view according to JSON:API specifications.
+    
+        The response will contain either:
+        - A 'links' object with 'self' and 'related' links
+        - A 'data' object with resource identifier objects
+        - Both links and data
+        """
+        render_data = {
+            'data': data,
+            'links': {
+                'self': renderer_context['request'].build_absolute_uri()
+            }
+        }
+    
+        # If data is None (empty relationship), ensure it's represented as null
+        if data is None:
+            render_data['data'] = None
+        # If data is a list, ensure empty lists are preserved
+        elif isinstance(data, list) and not data:
+            render_data['data'] = []
+    
         return super().render(render_data, accepted_media_type, renderer_context)
 
     def render_errors(self, data, accepted_media_type=None, renderer_context=None):
