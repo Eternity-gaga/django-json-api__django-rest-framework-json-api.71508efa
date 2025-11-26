@@ -194,11 +194,6 @@ def format_resource_type(value, format_type=None, pluralize=None):
 
 def get_related_resource_type(relation):
     from rest_framework_json_api.serializers import PolymorphicModelSerializer
-
-    try:
-        return get_resource_type_from_serializer(relation)
-    except AttributeError:
-        pass
     relation_model = None
     if hasattr(relation, "_meta"):
         relation_model = relation._meta.model
