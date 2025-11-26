@@ -387,9 +387,6 @@ class CurrentProjectRelatedField(relations.PolymorphicResourceRelatedField):
         is_art = self.field_name == "current_art_project" and isinstance(
             obj, ArtProject
         )
-        is_res = self.field_name == "current_research_project" and isinstance(
-            obj, ResearchProject
-        )
 
         if is_art or is_res:
             return obj
