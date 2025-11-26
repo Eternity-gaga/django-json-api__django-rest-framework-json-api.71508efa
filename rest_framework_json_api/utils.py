@@ -103,13 +103,20 @@ def format_field_names(obj, format_type=None):
 
     :format_type: Either 'dasherize', 'camelize', 'capitalize' or 'underscore'
     """
+    if not isinstance(obj, dict):
+        return obj
+
     if format_type is None:
         format_type = json_api_settings.FORMAT_FIELD_NAMES
+        if not format_type:
+            return obj
 
-    if isinstance(obj, dict):
-        return {format_value(key, format_type): value for key, value in obj.items()}
+    formatted_obj = {}
+    for key, value in obj.items():
+        formatted_key = format_value(key, format_type)
+        formatted_obj[formatted_key] = value
 
-    return obj
+    return formatted_obj
 
 
 def undo_format_field_names(obj):
