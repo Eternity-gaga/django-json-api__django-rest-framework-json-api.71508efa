@@ -249,8 +249,6 @@ class ResourceRelatedField(HyperlinkedMixin, PrimaryKeyRelatedField):
     def to_representation(self, value):
         pk = self.get_resource_id(value)
         resource_type = self.get_resource_type_from_included_serializer()
-        if resource_type is None or not self._skip_polymorphic_optimization:
-            resource_type = get_resource_type_from_instance(value)
 
         return {"type": resource_type, "id": str(pk)}
 
