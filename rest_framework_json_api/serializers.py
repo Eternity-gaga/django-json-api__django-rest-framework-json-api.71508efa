@@ -59,7 +59,6 @@ class ResourceIdentifierObjectSerializer(BaseSerializer):
                 model_type=self.model_class,
                 received_type=data["type"],
             )
-        pk = data["id"]
         try:
             return self.model_class.objects.get(pk=pk)
         except ObjectDoesNotExist:
