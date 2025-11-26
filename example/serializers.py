@@ -399,25 +399,18 @@ class CurrentProjectRelatedField(relations.PolymorphicResourceRelatedField):
 
 class CompanySerializer(serializers.ModelSerializer):
     current_project = relations.PolymorphicResourceRelatedField(
-        ProjectSerializer, queryset=Project.objects.all()
-    )
-    current_art_project = CurrentProjectRelatedField(
-        ProjectSerializer, source="current_project", read_only=True
-    )
-    current_research_project = CurrentProjectRelatedField(
-        ProjectSerializer, source="current_project", read_only=True
-    )
+        ProjectSerializer, queryset=Project.objects.all())
+    current_art_project = CurrentProjectRelatedField(ProjectSerializer,
+        source='current_project', read_only=True)
+    current_research_project = CurrentProjectRelatedField(ProjectSerializer,
+        source='current_project', read_only=True)
     future_projects = relations.PolymorphicResourceRelatedField(
-        ProjectSerializer, queryset=Project.objects.all(), many=True
-    )
+        ProjectSerializer, queryset=Project.objects.all(), many=True)
+    included_serializers = {'current_project': ProjectSerializer,
+        'future_projects': ProjectSerializer, 'current_art_project':
+        ProjectSerializer, 'current_research_project': ProjectSerializer}
 
-    included_serializers = {
-        "current_project": ProjectSerializer,
-        "future_projects": ProjectSerializer,
-        "current_art_project": ProjectSerializer,
-        "current_research_project": ProjectSerializer,
-    }
 
     class Meta:
         model = Company
-        fields = "__all__"
+        fields = '__all__'
