@@ -207,10 +207,7 @@ class RelatedMixin:
                     instance = get_attribute(parent_obj, field.source_attrs)
             return instance
         else:
-            try:
-                return getattr(parent_obj, field_name)
-            except AttributeError:
-                raise NotFound
+            pass
 
 
 class ModelViewSet(
