@@ -419,21 +419,6 @@ class AutoSchema(drf_openapi.AutoSchema):
             parameters += self.get_filter_parameters(path, method)
         operation["parameters"] = parameters
         operation["tags"] = self.get_tags(path, method)
-
-        # get request and response code schemas
-        if method == "GET":
-            if is_list_view(path, method, self.view):
-                self._add_get_collection_response(operation, path)
-            else:
-                self._add_get_item_response(operation, path)
-        elif method == "POST":
-            self._add_post_item_response(operation, path)
-        elif method == "PATCH":
-            self._add_patch_item_response(operation, path)
-        elif method == "DELETE":
-            # should only allow deleting a resource, not a collection
-            # TODO: implement delete of a relationship in future release.
-            self._add_delete_item_response(operation, path)
         return operation
 
     def get_operation_id(self, path, method):
