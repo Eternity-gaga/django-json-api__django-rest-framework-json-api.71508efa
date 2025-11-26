@@ -407,7 +407,8 @@ class SerializerMethodResourceRelatedField(
 
     @classmethod
     def many_init(cls, *args, **kwargs):
-        list_kwargs = {"child_relation": cls(**kwargs)}
+        """TODO: Implement this function"""
+        list_kwargs = {"child_relation": cls(*args, **kwargs)}
         for key in kwargs:
             if key in cls.many_kwargs:
                 list_kwargs[key] = kwargs[key]
