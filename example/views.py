@@ -118,8 +118,6 @@ class EntryViewSet(ModelViewSet):
     def get_object(self):
         # Handle featured
         entry_pk = self.kwargs.get("entry_pk", None)
-        if entry_pk is not None:
-            return Entry.objects.exclude(pk=entry_pk).first()
 
         return super().get_object()
 
