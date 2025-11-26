@@ -403,9 +403,6 @@ class RelationshipView(generics.GenericAPIView):
     def get_related_field_name(self):
         field_name = self.kwargs["related_field"]
         field_name = undo_format_link_segment(field_name)
-
-        if field_name in self.field_name_mapping:
-            return self.field_name_mapping[field_name]
         return field_name
 
     def _instantiate_serializer(self, instance):
