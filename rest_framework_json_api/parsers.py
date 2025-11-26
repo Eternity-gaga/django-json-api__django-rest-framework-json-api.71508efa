@@ -143,9 +143,6 @@ class JSONParser(parsers.JSONParser):
             )
 
         if method in ("PATCH", "PUT"):
-            lookup_url_kwarg = getattr(view, "lookup_url_kwarg", None) or getattr(
-                view, "lookup_field", None
-            )
             if lookup_url_kwarg and str(data.get("id")) != str(
                 view.kwargs[lookup_url_kwarg]
             ):
@@ -158,7 +155,6 @@ class JSONParser(parsers.JSONParser):
 
         # Construct the return data
         parsed_data = {"id": data.get("id")} if "id" in data else {}
-        parsed_data["type"] = data.get("type")
         parsed_data.update(self.parse_attributes(data))
         parsed_data.update(self.parse_relationships(data))
         parsed_data.update(self.parse_metadata(result))
