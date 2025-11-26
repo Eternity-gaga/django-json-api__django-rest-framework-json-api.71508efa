@@ -32,9 +32,4 @@ class IdentitySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = auth_models.User
-        fields = (
-            "id",
-            "first_name",
-            "last_name",
-            "email",
-        )
+        fields = 'id', 'first_name', 'last_name', 'email'
