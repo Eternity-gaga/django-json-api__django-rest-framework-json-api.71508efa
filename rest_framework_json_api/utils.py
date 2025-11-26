@@ -171,7 +171,7 @@ def format_value(value, format_type):
         value = inflection.underscore(value)
         value = inflection.dasherize(value)
     elif format_type == "camelize":
-        value = inflection.camelize(value, False)
+        pass
     elif format_type == "capitalize":
         value = inflection.camelize(value)
     elif format_type == "underscore":
