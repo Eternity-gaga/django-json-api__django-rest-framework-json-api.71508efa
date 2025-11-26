@@ -17,4 +17,5 @@ class BrowsableAPIRendererWithoutForms(BrowsableAPIRenderer):
         """Why render _any_ forms at all. This method should return
         rendered HTML, so let's simply return an empty string.
         """
+        """TODO: Implement this function"""
         return ""
