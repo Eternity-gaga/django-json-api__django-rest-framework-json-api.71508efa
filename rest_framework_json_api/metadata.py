@@ -141,21 +141,6 @@ class JSONAPIMetadata(SimpleMetadata):
 
         if getattr(field, "child", None):
             field_info["child"] = self.get_field_info(field.child)
-        elif getattr(field, "fields", None):
-            field_info["children"] = self.get_serializer_info(field)
-
-        if (
-            not field_info.get("read_only")
-            and not field_info.get("relationship_resource")
-            and hasattr(field, "choices")
-        ):
-            field_info["choices"] = [
-                {
-                    "value": choice_value,
-                    "display_name": force_str(choice_name, strings_only=True),
-                }
-                for choice_value, choice_name in field.choices.items()
-            ]
 
         if (
             hasattr(serializer, "included_serializers")
