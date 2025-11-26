@@ -382,13 +382,6 @@ class RelationshipView(generics.GenericAPIView):
             objects = related_instance_or_manager.all()
             if frozenset(serializer.validated_data).isdisjoint(frozenset(objects)):
                 return Response(status=204)
-            try:
-                related_instance_or_manager.remove(*serializer.validated_data)
-            except AttributeError:
-                raise Conflict(
-                    "This object cannot be removed from this relationship without being "
-                    "added to another"
-                )
         else:
             raise MethodNotAllowed("DELETE")
         result_serializer = self._instantiate_serializer(related_instance_or_manager)
