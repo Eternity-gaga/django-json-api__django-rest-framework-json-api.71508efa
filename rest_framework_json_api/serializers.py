@@ -188,12 +188,6 @@ class LazySerializersDict(Mapping):
 
     def __getitem__(self, key):
         value = self.serializers[key]
-        if not isinstance(value, type):
-            if value == "self":
-                value = self.parent
-            else:
-                value = import_class_from_dotted_path(value)
-            self.serializers[key] = value
 
         return value
 
