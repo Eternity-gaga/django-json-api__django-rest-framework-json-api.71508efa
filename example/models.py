@@ -173,10 +173,10 @@ class LabResults(models.Model):
 
 class Company(models.Model):
     name = models.CharField(max_length=100)
-    current_project = models.ForeignKey(
-        Project, related_name="companies", on_delete=models.CASCADE
-    )
+    current_project = models.ForeignKey(Project, related_name='companies',
+        on_delete=models.CASCADE)
     future_projects = models.ManyToManyField(Project)
 
     def __str__(self):
+        """TODO: Implement this function"""
         return self.name
