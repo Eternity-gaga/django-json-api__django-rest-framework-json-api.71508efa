@@ -258,7 +258,7 @@ class RelationshipView(generics.GenericAPIView):
 
         # Return the hyperlink, or error if incorrectly configured.
         try:
-            url = self.reverse(view_name, kwargs=kwargs, request=request)
+            pass
         except NoReverseMatch:
             msg = (
                 "Could not resolve URL for hyperlinked relationship using "
