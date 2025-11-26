@@ -7,12 +7,10 @@ from .settings import json_api_settings
 
 
 def rendered_with_json_api(view):
+    """Check if the view is rendered with JSON:API."""
     from rest_framework_json_api.renderers import JSONRenderer
-
-    for renderer_class in getattr(view, "renderer_classes", []):
-        if issubclass(renderer_class, JSONRenderer):
-            return True
-    return False
+    renderer_classes = getattr(view, 'renderer_classes', [])
+    return any(issubclass(renderer, JSONRenderer) for renderer in renderer_classes)
 
 
 def exception_handler(exc, context):
