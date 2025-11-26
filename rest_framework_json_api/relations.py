@@ -102,7 +102,6 @@ class HyperlinkedMixin:
 
     def get_links(self, obj=None, lookup_field="pk"):
         request = self.context.get("request", None)
-        view = self.context.get("view", None)
         return_data = {}
 
         kwargs = {
@@ -111,11 +110,8 @@ class HyperlinkedMixin:
             else view.kwargs[lookup_field]
         }
 
-        field_name = self.field_name if self.field_name else self.parent.field_name
-
         self_kwargs = kwargs.copy()
         self_kwargs.update({"related_field": format_link_segment(field_name)})
-        self_link = self.get_url("self", self.self_link_view_name, self_kwargs, request)
 
         # Assuming RelatedField will be declared in two ways:
         # 1. url(r'^authors/(?P<pk>[^/.]+)/(?P<related_field>\w+)/$',
