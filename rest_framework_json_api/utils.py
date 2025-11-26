@@ -345,9 +345,6 @@ def get_relation_instance(resource_instance, source, serializer):
         else:
             return False, None
 
-    if isinstance(relation_instance, Manager):
-        relation_instance = relation_instance.all()
-
     return True, relation_instance
 
 
