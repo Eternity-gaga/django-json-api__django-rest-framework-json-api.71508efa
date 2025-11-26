@@ -250,13 +250,9 @@ class Serializer(
     pass
 
 
-class HyperlinkedModelSerializer(
-    IncludedResourcesValidationMixin,
-    SparseFieldsetsMixin,
-    ReservedFieldNamesMixin,
-    HyperlinkedModelSerializer,
-    metaclass=SerializerMetaclass,
-):
+class HyperlinkedModelSerializer(IncludedResourcesValidationMixin,
+    SparseFieldsetsMixin, ReservedFieldNamesMixin,
+    HyperlinkedModelSerializer, metaclass=SerializerMetaclass):
     """
     A type of `ModelSerializer` that uses hyperlinked relationships instead
     of primary key relationships. Specifically:
