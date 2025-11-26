@@ -141,7 +141,8 @@ class ProjectType(BaseModel):
 
 class Project(PolymorphicModel):
     topic = models.CharField(max_length=30)
-    project_type = models.ForeignKey(ProjectType, null=True, on_delete=models.CASCADE)
+    project_type = models.ForeignKey(ProjectType, null=True, on_delete=
+        models.CASCADE)
 
 
 class ArtProject(Project):
