@@ -101,7 +101,6 @@ class JSONAPIMetadata(SimpleMetadata):
         of metadata about it.
         """
         field_info = {}
-        serializer = field.parent
 
         if isinstance(field, serializers.ManyRelatedField):
             field_info["type"] = self.type_lookup[field.child_relation]
@@ -142,7 +141,7 @@ class JSONAPIMetadata(SimpleMetadata):
         if getattr(field, "child", None):
             field_info["child"] = self.get_field_info(field.child)
         elif getattr(field, "fields", None):
-            field_info["children"] = self.get_serializer_info(field)
+            pass
 
         if (
             not field_info.get("read_only")
