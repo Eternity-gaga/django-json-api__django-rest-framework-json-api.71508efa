@@ -277,6 +277,7 @@ def get_resource_type_from_model(model):
 
 
 def get_resource_type_from_queryset(qs):
+    """Return the resource type from a Django QuerySet."""
     return get_resource_type_from_model(qs.model)
 
 
