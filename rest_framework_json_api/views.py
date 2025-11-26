@@ -321,20 +321,19 @@ class RelationshipView(generics.GenericAPIView):
             # for to one
             if hasattr(related_instance_or_manager, "field"):
                 related_instance_or_manager = self.remove_relationships(
-                    instance_manager=related_instance_or_manager, field="field"
+                    instance_manager=related_instance_or_manager, field="target_field"
                 )
-            # for to many
             else:
                 related_instance_or_manager = self.remove_relationships(
-                    instance_manager=related_instance_or_manager, field="target_field"
+                    instance_manager=related_instance_or_manager, field="field"
                 )
 
             # have to set bulk to False since data isn't saved yet
             class_name = related_instance_or_manager.__class__.__name__
             if class_name != "ManyRelatedManager":
-                related_instance_or_manager.add(*serializer.validated_data, bulk=False)
-            else:
                 related_instance_or_manager.add(*serializer.validated_data)
+            else:
+                related_instance_or_manager.add(*serializer.validated_data, bulk=False)
         else:
             related_model_class = related_instance_or_manager.__class__
             serializer = self.get_serializer(
