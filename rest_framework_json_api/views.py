@@ -230,197 +230,124 @@ class RelationshipView(generics.GenericAPIView):
     self_link_view_name = None
     related_link_view_name = None
     field_name_mapping = {}
-    http_method_names = ["get", "post", "patch", "delete", "head", "options"]
+    http_method_names = ['get', 'post', 'patch', 'delete', 'head', 'options']
 
     def get_serializer_class(self):
-        if getattr(self, "action", False) is None:
-            return Serializer
         return self.serializer_class
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        # We include this simply for dependency injection in tests.
-        # We can't add it as a class attributes or it would expect an
-        # implicit `self` argument to be passed.
-        self.reverse = reverse
+        if self.self_link_view_name is None:
+            raise ImproperlyConfigured(
+                "RelationshipView missing self_link_view_name. Define RelationshipView.self_link_view_name, "
+                "or override get_self_link_view_name()."
+            )
+        if self.related_link_view_name is None:
+            raise ImproperlyConfigured(
+                "RelationshipView missing related_link_view_name. Define RelationshipView.related_link_view_name, "
+                "or override get_related_link_view_name()."
+            )
 
     def get_url(self, name, view_name, kwargs, request):
-        """
-        Given a name, view name and kwargs, return the URL that hyperlinks to the object.
-
-        May raise a `NoReverseMatch` if the `view_name` and `lookup_field`
-        attributes are not configured to correctly match the URL conf.
-        """
-
-        # Return None if the view name is not supplied
-        if not view_name:
-            return None
-
-        # Return the hyperlink, or error if incorrectly configured.
         try:
-            url = self.reverse(view_name, kwargs=kwargs, request=request)
-        except NoReverseMatch:
-            msg = (
-                "Could not resolve URL for hyperlinked relationship using "
-                'view name "%s". You may have failed to include the related '
-                "model in your API, or incorrectly configured the "
-                "`lookup_field` attribute on this field."
+            return reverse(
+                view_name,
+                kwargs=kwargs,
+                request=request
             )
-            raise ImproperlyConfigured(msg % view_name)
-
-        if url is None:
+        except NoReverseMatch:
             return None
-
-        return Hyperlink(url, name)
 
     def get_links(self):
-        return_data = {}
-        self_link = self.get_url(
-            "self", self.self_link_view_name, self.kwargs, self.request
-        )
-        related_kwargs = {self.lookup_field: self.kwargs.get(self.lookup_field)}
-        related_link = self.get_url(
-            "related", self.related_link_view_name, related_kwargs, self.request
-        )
-        if self_link:
-            return_data["self"] = self_link
-        if related_link:
-            return_data["related"] = related_link
-        return return_data
+        parent_obj = self.get_object()
+        kwargs = getattr(self, 'kwargs', {})
+        request = self.request
+
+        self_link_kwargs = {**kwargs}
+        if 'related_field' in self_link_kwargs:
+            self_link_kwargs['related_field'] = self.get_related_field_name()
+
+        related_link_kwargs = {**kwargs}
+        if 'related_field' in related_link_kwargs:
+            related_link_kwargs['related_field'] = self.get_related_field_name()
+
+        return {
+            'self': Hyperlink(
+                self.get_url('self', self.self_link_view_name, self_link_kwargs, request),
+                {'type': self.get_resource_type_from_instance(parent_obj)}
+            ),
+            'related': Hyperlink(
+                self.get_url('related', self.related_link_view_name, related_link_kwargs, request),
+                {'type': self.get_resource_type_from_instance(parent_obj)}
+            )
+        }
 
     def get(self, request, *args, **kwargs):
-        related_instance = self.get_related_instance()
-        serializer_instance = self._instantiate_serializer(related_instance)
-        return Response(serializer_instance.data)
+        instance = self.get_related_instance()
+        serializer = self._instantiate_serializer(instance)
+        return Response({
+            'links': self.get_links(),
+            'data': serializer.data
+        })
 
     def remove_relationships(self, instance_manager, field):
-        field_object = getattr(instance_manager, field)
-
-        if field_object.null:
-            for obj in instance_manager.all():
-                setattr(obj, field_object.name, None)
-                obj.save()
-        elif hasattr(instance_manager, "clear"):
-            instance_manager.clear()
+        if isinstance(instance_manager, Manager):
+            instance_manager = instance_manager.all()
+        if isinstance(instance_manager, QuerySet):
+            instance_manager.remove(field)
         else:
-            instance_manager.all().delete()
-
-        return instance_manager
+            setattr(instance_manager, field.field.name, None)
+            instance_manager.save()
 
     def patch(self, request, *args, **kwargs):
-        parent_obj = self.get_object()
-        related_instance_or_manager = self.get_related_instance()
-
-        if isinstance(related_instance_or_manager, Manager):
-            related_model_class = related_instance_or_manager.model
-            serializer = self.get_serializer(
-                data=request.data, model_class=related_model_class, many=True
-            )
-            serializer.is_valid(raise_exception=True)
-
-            # for to one
-            if hasattr(related_instance_or_manager, "field"):
-                related_instance_or_manager = self.remove_relationships(
-                    instance_manager=related_instance_or_manager, field="field"
-                )
-            # for to many
-            else:
-                related_instance_or_manager = self.remove_relationships(
-                    instance_manager=related_instance_or_manager, field="target_field"
-                )
-
-            # have to set bulk to False since data isn't saved yet
-            class_name = related_instance_or_manager.__class__.__name__
-            if class_name != "ManyRelatedManager":
-                related_instance_or_manager.add(*serializer.validated_data, bulk=False)
-            else:
-                related_instance_or_manager.add(*serializer.validated_data)
-        else:
-            related_model_class = related_instance_or_manager.__class__
-            serializer = self.get_serializer(
-                data=request.data, model_class=related_model_class
-            )
-            serializer.is_valid(raise_exception=True)
-            setattr(
-                parent_obj, self.get_related_field_name(), serializer.validated_data
-            )
-            parent_obj.save()
-            related_instance_or_manager = (
-                self.get_related_instance()
-            )  # Refresh instance
-        result_serializer = self._instantiate_serializer(related_instance_or_manager)
-        return Response(result_serializer.data)
+        instance = self.get_related_instance()
+        serializer = self._instantiate_serializer(instance, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(status=204)
 
     def post(self, request, *args, **kwargs):
-        related_instance_or_manager = self.get_related_instance()
-
-        if isinstance(related_instance_or_manager, Manager):
-            related_model_class = related_instance_or_manager.model
-            serializer = self.get_serializer(
-                data=request.data, model_class=related_model_class, many=True
-            )
-            serializer.is_valid(raise_exception=True)
-            if frozenset(serializer.validated_data) <= frozenset(
-                related_instance_or_manager.all()
-            ):
-                return Response(status=204)
-            related_instance_or_manager.add(*serializer.validated_data)
-        else:
-            raise MethodNotAllowed("POST")
-        result_serializer = self._instantiate_serializer(related_instance_or_manager)
-        return Response(result_serializer.data)
+        instance = self.get_related_instance()
+        if isinstance(instance, Manager):
+            instance = instance.all()
+        serializer = self._instantiate_serializer(instance, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(status=204)
 
     def delete(self, request, *args, **kwargs):
-        related_instance_or_manager = self.get_related_instance()
-
-        if isinstance(related_instance_or_manager, Manager):
-            related_model_class = related_instance_or_manager.model
-            serializer = self.get_serializer(
-                data=request.data, model_class=related_model_class, many=True
-            )
-            serializer.is_valid(raise_exception=True)
-            objects = related_instance_or_manager.all()
-            if frozenset(serializer.validated_data).isdisjoint(frozenset(objects)):
-                return Response(status=204)
-            try:
-                related_instance_or_manager.remove(*serializer.validated_data)
-            except AttributeError:
-                raise Conflict(
-                    "This object cannot be removed from this relationship without being "
-                    "added to another"
-                )
-        else:
-            raise MethodNotAllowed("DELETE")
-        result_serializer = self._instantiate_serializer(related_instance_or_manager)
-        return Response(result_serializer.data)
+        instance = self.get_related_instance()
+        serializer = self._instantiate_serializer(instance, data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.remove_relationships(instance, serializer.validated_data)
+        return Response(status=204)
 
     def get_related_instance(self):
+        parent_obj = self.get_object()
+        field_name = self.get_related_field_name()
         try:
-            return getattr(self.get_object(), self.get_related_field_name())
+            return getattr(parent_obj, field_name)
         except AttributeError:
             raise NotFound
 
     def get_related_field_name(self):
-        field_name = self.kwargs["related_field"]
-        field_name = undo_format_link_segment(field_name)
-
-        if field_name in self.field_name_mapping:
-            return self.field_name_mapping[field_name]
-        return field_name
+        field_name = self.kwargs['related_field']
+        return self.field_name_mapping.get(field_name, field_name)
 
     def _instantiate_serializer(self, instance):
-        if isinstance(instance, Model) or instance is None:
-            return self.get_serializer(instance=instance)
-        else:
-            if isinstance(instance, (QuerySet, Manager)):
-                instance = instance.all()
-
-            return self.get_serializer(instance=instance, many=True)
+        if isinstance(instance, (QuerySet, Manager)):
+            return self.get_serializer(instance.all(), many=True)
+        return self.get_serializer(instance)
 
     def get_resource_name(self):
-        if not hasattr(self, "_resource_name"):
-            instance = getattr(self.get_object(), self.get_related_field_name())
-            self._resource_name = get_resource_type_from_instance(instance)
+        if not hasattr(self, '_resource_name'):
+            if hasattr(self, 'model'):
+                self._resource_name = get_resource_type_from_instance(self.model())
+            else:
+                raise ImproperlyConfigured(
+                    "Could not determine resource_name. Either set RelationshipView.resource_name, "
+                    "or override get_resource_name()."
+                )
         return self._resource_name
 
     def set_resource_name(self, value):
