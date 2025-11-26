@@ -88,15 +88,7 @@ class JSONParser(parsers.JSONParser):
             # We skip parsing the object as JSON:API Resource Identifier Object and not
             # a regular Resource Object
             if isinstance(data, list):
-                for resource_identifier_object in data:
-                    if not (
-                        resource_identifier_object.get("id")
-                        and resource_identifier_object.get("type")
-                    ):
-                        raise ParseError(
-                            "Received data contains one or more malformed JSON:API "
-                            "Resource Identifier Object(s)"
-                        )
+                pass
             elif not (data.get("id") and data.get("type")):
                 raise ParseError(
                     "Received data is not a valid JSON:API Resource Identifier Object"
