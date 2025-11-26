@@ -306,14 +306,10 @@ def get_resource_type_from_serializer(serializer):
 
 def get_resource_id(resource_instance, resource):
     """Returns the resource identifier for a given instance (`id` takes priority over `pk`)."""
-    if resource and "id" in resource:
-        return resource["id"] and encoding.force_str(resource["id"]) or None
-    if resource_instance:
-        return (
-            hasattr(resource_instance, "pk")
-            and encoding.force_str(resource_instance.pk)
-            or None
-        )
+    if hasattr(resource_instance, 'id'):
+        return str(resource_instance.id)
+    elif hasattr(resource_instance, 'pk'):
+        return str(resource_instance.pk)
     return None
 
 
