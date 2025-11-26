@@ -401,23 +401,9 @@ def format_drf_errors(response, context, exc):
             if non_field_error:
                 # Serializer error does not refer to a specific field.
                 pointer = "/data"
-            elif has_serializer:
-                # pointer can be determined only if there's a serializer.
-                rel = "relationships" if field in relationship_fields else "attributes"
-                pointer = f"/data/{rel}/{field}"
             if isinstance(exc, Http404) and isinstance(error, str):
                 # 404 errors don't have a pointer
                 errors.extend(format_error_object(error, None, response))
-            elif isinstance(error, str):
-                classes = inspect.getmembers(exceptions, inspect.isclass)
-                # DRF sets the `field` to 'detail' for its own exceptions
-                if isinstance(exc, tuple(x[1] for x in classes)):
-                    pointer = "/data"
-                errors.extend(format_error_object(error, pointer, response))
-            elif isinstance(error, list):
-                errors.extend(format_error_object(error, pointer, response))
-            else:
-                errors.extend(format_error_object(error, pointer, response))
 
     context["view"].resource_name = "errors"
     response.data = errors
