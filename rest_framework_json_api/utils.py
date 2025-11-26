@@ -366,10 +366,10 @@ class Hyperlink(str):
     """
 
     def __new__(cls, url, name):
-        ret = str.__new__(cls, url)
-        ret.name = name
-        return ret
-
+        instance = super().__new__(cls, url)
+        instance.name = name
+        return instance
+    
     is_hyperlink = True
 
 
