@@ -238,11 +238,8 @@ class RelationshipView(generics.GenericAPIView):
         return self.serializer_class
 
     def __init__(self, **kwargs):
+        """TODO: Implement this function"""
         super().__init__(**kwargs)
-        # We include this simply for dependency injection in tests.
-        # We can't add it as a class attributes or it would expect an
-        # implicit `self` argument to be passed.
-        self.reverse = reverse
 
     def get_url(self, name, view_name, kwargs, request):
         """
