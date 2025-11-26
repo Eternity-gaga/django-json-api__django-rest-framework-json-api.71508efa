@@ -94,9 +94,10 @@ class CommentFactory(factory.django.DjangoModelFactory):
 
 
 class TaggedItemFactory(factory.django.DjangoModelFactory):
+
+
     class Meta:
         model = TaggedItem
-
     content_object = factory.SubFactory(EntryFactory)
     tag = factory.LazyAttribute(lambda x: faker.word())
 
