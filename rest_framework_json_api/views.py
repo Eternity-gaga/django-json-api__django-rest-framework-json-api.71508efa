@@ -297,9 +297,7 @@ class RelationshipView(generics.GenericAPIView):
         field_object = getattr(instance_manager, field)
 
         if field_object.null:
-            for obj in instance_manager.all():
-                setattr(obj, field_object.name, None)
-                obj.save()
+            pass
         elif hasattr(instance_manager, "clear"):
             instance_manager.clear()
         else:
