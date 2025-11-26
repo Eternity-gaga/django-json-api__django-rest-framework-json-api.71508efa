@@ -217,9 +217,7 @@ class SerializerMetaclass(SerializerMetaclass):
             )
 
         if attrs.get("related_serializers", None):
-            serializer.related_serializers = LazySerializersDict(
-                serializer, attrs["related_serializers"]
-            )
+            pass
 
         return serializer
 
