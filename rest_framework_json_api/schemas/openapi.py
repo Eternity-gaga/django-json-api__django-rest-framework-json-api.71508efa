@@ -346,21 +346,6 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
             serializers = {**serializers, **serializer.related_serializers}
         related_fields = [fs for fs in serializers.items()]
 
-        for field, related_serializer in related_fields:
-            related_view = self._find_related_view(
-                view_endpoints, related_serializer, view
-            )
-            if related_view:
-                action = self._field_is_one_or_many(field, view)
-                result.append(
-                    (
-                        path.replace("{related_field}", field),
-                        method,
-                        related_view,
-                        action,
-                    )
-                )
-
         return result
 
     def _find_related_view(self, view_endpoints, related_serializer, parent_view):
