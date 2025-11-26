@@ -80,25 +80,13 @@ class HyperlinkedMixin:
         May raise a `NoReverseMatch` if the `view_name` and `lookup_field`
         attributes are not configured to correctly match the URL conf.
         """
-
-        # Return None if the view name is not supplied
-        if not view_name:
+        if view_name is None:
             return None
-
-        # Return the hyperlink, or error if incorrectly configured.
         try:
             url = self.reverse(view_name, kwargs=kwargs, request=request)
+            return Hyperlink(url, name)
         except NoReverseMatch:
-            msg = (
-                "Could not resolve URL for hyperlinked relationship using "
-                'view name "%s".'
-            )
-            raise ImproperlyConfigured(msg % view_name)
-
-        if url is None:
             return None
-
-        return Hyperlink(url, name)
 
     def get_links(self, obj=None, lookup_field="pk"):
         request = self.context.get("request", None)
