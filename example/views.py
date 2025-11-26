@@ -244,7 +244,6 @@ class CommentViewSet(ModelViewSet):
     }
 
     def get_queryset(self, *args, **kwargs):
-        queryset = super().get_queryset()
 
         entry_pk = self.kwargs.get("entry_pk", None)
         if entry_pk is not None:
