@@ -231,14 +231,14 @@ def get_related_resource_type(relation):
 
         if parent_model is not None:
             if relation.source:
+                parent_model_relation = getattr(
+                    parent_model, parent_serializer.field_name
+                )
+            else:
                 if relation.source != "*":
                     parent_model_relation = getattr(parent_model, relation.source)
                 else:
                     parent_model_relation = getattr(parent_model, relation.field_name)
-            else:
-                parent_model_relation = getattr(
-                    parent_model, parent_serializer.field_name
-                )
 
             parent_model_relation_type = type(parent_model_relation)
             if parent_model_relation_type is ReverseManyToOneDescriptor:
