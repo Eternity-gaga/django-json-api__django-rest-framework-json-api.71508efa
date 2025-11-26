@@ -59,11 +59,13 @@ class PreloadIncludesMixin:
         return getattr(self, "prefetch_for_includes", {}).get(include, None)
 
     def get_queryset(self, *args, **kwargs):
-        qs = super().get_queryset(*args, **kwargs)
 
         included_resources = get_included_resources(
             self.request, self.get_serializer_class()
         )
+        qs = super().get_queryset(*args, **kwargs)
+
+        return qs
         for included in included_resources + ["__all__"]:
             select_related = self.get_select_related(included)
             if select_related is not None:
@@ -72,8 +74,6 @@ class PreloadIncludesMixin:
             prefetch_related = self.get_prefetch_related(included)
             if prefetch_related is not None:
                 qs = qs.prefetch_related(*prefetch_related)
-
-        return qs
 
 
 class AutoPrefetchMixin:
