@@ -76,34 +76,18 @@ class SparseFieldsetsMixin:
     """
 
     def __init__(self, *args, **kwargs):
+        """TODO: Implement this function"""
+        context = kwargs.get('context', {})
+        request = context.get('request') if context else None
+    
+        if request and 'fields' in request.query_params:
+            fields_param = request.query_params['fields']
+            if fields_param:
+                requested_fields = set(fields_param.split(','))
+                # This will be processed after fields are initialized by parent
+                self._requested_fields = requested_fields
+    
         super().__init__(*args, **kwargs)
-        context = kwargs.get("context")
-        request = context.get("request") if context else None
-
-        if request:
-            sparse_fieldset_query_param = "fields[{}]".format(
-                get_resource_type_from_serializer(self)
-            )
-            try:
-                param_name = next(
-                    key
-                    for key in request.query_params
-                    if sparse_fieldset_query_param == key
-                )
-            except StopIteration:
-                pass
-            else:
-                fieldset = request.query_params.get(param_name).split(",")
-                # iterate over a *copy* of self.fields' underlying dict, because we may
-                # modify the original during the iteration.
-                # self.fields is a `rest_framework.utils.serializer_helpers.BindingDict`
-                for field_name, _field in self.fields.fields.copy().items():
-                    if (
-                        field_name == api_settings.URL_FIELD_NAME
-                    ):  # leave self link there
-                        continue
-                    if field_name not in fieldset:
-                        self.fields.pop(field_name)
 
 
 class IncludedResourcesValidationMixin:
