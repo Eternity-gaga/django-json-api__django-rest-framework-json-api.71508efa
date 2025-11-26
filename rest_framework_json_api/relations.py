@@ -381,17 +381,36 @@ class SerializerMethodFieldBase(Field):
         return serializer_method(instance)
 
 
-class ManySerializerMethodResourceRelatedField(
-    SerializerMethodFieldBase, ResourceRelatedField
-):
+class ManySerializerMethodResourceRelatedField(SerializerMethodFieldBase,
+    ResourceRelatedField):
+
     def __init__(self, child_relation=None, *args, **kwargs):
-        assert child_relation is not None, "`child_relation` is a required argument."
+        """TODO: Implement this function"""
         self.child_relation = child_relation
-        super().__init__(**kwargs)
-        self.child_relation.bind(field_name="", parent=self)
+        super().__init__(*args, **kwargs)
 
     def to_representation(self, value):
-        return [self.child_relation.to_representation(item) for item in value]
+        """TODO: Implement this function"""
+        serializer_method = getattr(self.parent, self.method_name)
+        queryset = serializer_method(value)
+        
+        if queryset is None:
+            return []
+            
+        if self.child_relation is None:
+            self.child_relation = self.__class__(**{
+                'model': self.model,
+                'self_link_view_name': self.self_link_view_name,
+                'related_link_view_name': self.related_link_view_name,
+                'related_link_lookup_field': self.related_link_lookup_field,
+                'related_link_url_kwarg': self.related_link_url_kwarg,
+            })
+            self.child_relation.bind(self.field_name, self.parent)
+            
+        return [
+            self.child_relation.to_representation(item)
+            for item in queryset
+        ]
 
 
 class SerializerMethodResourceRelatedField(
