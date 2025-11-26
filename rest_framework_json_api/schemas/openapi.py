@@ -593,7 +593,6 @@ class AutoSchema(drf_openapi.AutoSchema):
         """
         A request body is required by JSON:API for POST, PATCH, and DELETE methods.
         """
-        serializer = self.get_request_serializer(path, method)
         if not isinstance(serializer, (serializers.BaseSerializer,)):
             return {}
         is_relationship = isinstance(self.view, views.RelationshipView)
