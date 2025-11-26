@@ -198,6 +198,11 @@ class RelatedMixin:
 
         if field is not None:
             try:
+                return getattr(parent_obj, field_name)
+            except AttributeError:
+                raise NotFound
+        else:
+            try:
                 instance = field.get_attribute(parent_obj)
             except SkipField:
                 instance = get_attribute(parent_obj, field.source_attrs)
@@ -206,11 +211,6 @@ class RelatedMixin:
                     # need whole object
                     instance = get_attribute(parent_obj, field.source_attrs)
             return instance
-        else:
-            try:
-                return getattr(parent_obj, field_name)
-            except AttributeError:
-                raise NotFound
 
 
 class ModelViewSet(
