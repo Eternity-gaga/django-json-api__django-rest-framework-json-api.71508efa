@@ -379,20 +379,25 @@ class RelationshipView(generics.GenericAPIView):
                 data=request.data, model_class=related_model_class, many=True
             )
             serializer.is_valid(raise_exception=True)
-            objects = related_instance_or_manager.all()
-            if frozenset(serializer.validated_data).isdisjoint(frozenset(objects)):
+        
+            if not serializer.validated_data:
                 return Response(status=204)
-            try:
-                related_instance_or_manager.remove(*serializer.validated_data)
-            except AttributeError:
-                raise Conflict(
-                    "This object cannot be removed from this relationship without being "
-                    "added to another"
-                )
+            
+            # Remove the specified relationships
+            related_instance_or_manager.remove(*serializer.validated_data)
+            return Response(status=204)
         else:
-            raise MethodNotAllowed("DELETE")
-        result_serializer = self._instantiate_serializer(related_instance_or_manager)
-        return Response(result_serializer.data)
+            # For to-one relationships, clear the relationship
+            parent_obj = self.get_object()
+            field_name = self.get_related_field_name()
+            field = getattr(parent_obj.__class__, field_name).field
+        
+            if not field.null:
+                raise Conflict("Cannot set non-nullable field to null")
+            
+            setattr(parent_obj, field_name, None)
+            parent_obj.save()
+            return Response(status=204)
 
     def get_related_instance(self):
         try:
