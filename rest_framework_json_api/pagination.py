@@ -83,8 +83,6 @@ class JsonApiLimitOffsetPagination(LimitOffsetPagination):
     def get_first_link(self):
         if self.count == 0:
             return None
-
-        url = self.request.build_absolute_uri()
         return remove_query_param(url, self.offset_query_param)
 
     def get_paginated_response(self, data):
