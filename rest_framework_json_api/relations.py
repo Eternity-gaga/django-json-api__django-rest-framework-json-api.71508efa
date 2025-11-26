@@ -190,30 +190,17 @@ class ResourceRelatedField(HyperlinkedMixin, PrimaryKeyRelatedField):
         "no_match": _("Invalid hyperlink - No URL match."),
     }
 
-    def __init__(self, **kwargs):
-        # check for a model class that was passed in for the relation type
-        model = kwargs.pop("model", None)
-        if model:
-            self.model = model
-
-        super().__init__(**kwargs)
-
     def use_pk_only_optimization(self):
         # We need the real object to determine its type...
         return self.get_resource_type_from_included_serializer() is not None
 
-    def conflict(self, key, **kwargs):
-        """
-        A helper method that simply raises a validation error.
-        """
-        try:
-            msg = self.error_messages[key]
-        except KeyError:
-            class_name = self.__class__.__name__
-            msg = MISSING_ERROR_MESSAGE.format(class_name=class_name, key=key)
-            raise AssertionError(msg)
-        message_string = msg.format(**kwargs)
-        raise Conflict(message_string)
+    def get_parent_serializer(self):
+        if hasattr(self.parent, "parent") and self.is_serializer(self.parent.parent):
+            return self.parent.parent
+        elif self.is_serializer(self.parent):
+            return self.parent
+
+        return None
 
     def to_internal_value(self, data):
         if isinstance(data, str):
@@ -246,22 +233,6 @@ class ResourceRelatedField(HyperlinkedMixin, PrimaryKeyRelatedField):
 
         return super().to_internal_value(data["id"])
 
-    def to_representation(self, value):
-        pk = self.get_resource_id(value)
-        resource_type = self.get_resource_type_from_included_serializer()
-        if resource_type is None or not self._skip_polymorphic_optimization:
-            resource_type = get_resource_type_from_instance(value)
-
-        return {"type": resource_type, "id": str(pk)}
-
-    def get_resource_id(self, value):
-        """
-        Get resource id of related field.
-
-        Per default pk of value is returned.
-        """
-        return super().to_representation(value)
-
     def get_resource_type_from_included_serializer(self):
         """
         Check to see it this resource has a different resource_name when
@@ -283,17 +254,6 @@ class ResourceRelatedField(HyperlinkedMixin, PrimaryKeyRelatedField):
 
         return None
 
-    def get_parent_serializer(self):
-        if hasattr(self.parent, "parent") and self.is_serializer(self.parent.parent):
-            return self.parent.parent
-        elif self.is_serializer(self.parent):
-            return self.parent
-
-        return None
-
-    def is_serializer(self, candidate):
-        return isinstance(candidate, Serializer)
-
     def get_choices(self, cutoff=None):
         queryset = self.get_queryset()
         if queryset is None:
@@ -308,6 +268,46 @@ class ResourceRelatedField(HyperlinkedMixin, PrimaryKeyRelatedField):
             json.dumps(self.to_representation(item)): self.display_value(item)
             for item in queryset
         }
+
+    def __init__(self, **kwargs):
+        # check for a model class that was passed in for the relation type
+        model = kwargs.pop("model", None)
+        if model:
+            self.model = model
+
+        super().__init__(**kwargs)
+
+    def is_serializer(self, candidate):
+        return isinstance(candidate, Serializer)
+
+    def get_resource_id(self, value):
+        """
+        Get resource id of related field.
+
+        Per default pk of value is returned.
+        """
+        return super().to_representation(value)
+
+    def conflict(self, key, **kwargs):
+        """
+        A helper method that simply raises a validation error.
+        """
+        try:
+            msg = self.error_messages[key]
+        except KeyError:
+            class_name = self.__class__.__name__
+            msg = MISSING_ERROR_MESSAGE.format(class_name=class_name, key=key)
+            raise AssertionError(msg)
+        message_string = msg.format(**kwargs)
+        raise Conflict(message_string)
+
+    def to_representation(self, value):
+        pk = self.get_resource_id(value)
+        resource_type = self.get_resource_type_from_included_serializer()
+        if resource_type is None or not self._skip_polymorphic_optimization:
+            resource_type = get_resource_type_from_instance(value)
+
+        return {"type": resource_type, "id": str(pk)}
 
 
 class PolymorphicResourceRelatedField(ResourceRelatedField):
