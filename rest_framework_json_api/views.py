@@ -336,18 +336,11 @@ class RelationshipView(generics.GenericAPIView):
             else:
                 related_instance_or_manager.add(*serializer.validated_data)
         else:
-            related_model_class = related_instance_or_manager.__class__
-            serializer = self.get_serializer(
-                data=request.data, model_class=related_model_class
-            )
             serializer.is_valid(raise_exception=True)
             setattr(
                 parent_obj, self.get_related_field_name(), serializer.validated_data
             )
             parent_obj.save()
-            related_instance_or_manager = (
-                self.get_related_instance()
-            )  # Refresh instance
         result_serializer = self._instantiate_serializer(related_instance_or_manager)
         return Response(result_serializer.data)
 
