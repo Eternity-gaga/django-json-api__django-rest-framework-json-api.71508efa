@@ -166,16 +166,27 @@ def undo_format_link_segment(value):
 
 
 def format_value(value, format_type):
-    if format_type == "dasherize":
-        # inflection can't dasherize camelCase
-        value = inflection.underscore(value)
-        value = inflection.dasherize(value)
-    elif format_type == "camelize":
-        value = inflection.camelize(value, False)
-    elif format_type == "capitalize":
-        value = inflection.camelize(value)
-    elif format_type == "underscore":
-        value = inflection.underscore(value)
+    """Format a string value according to the specified format type.
+    
+    Args:
+        value: The string value to format
+        format_type: One of 'dasherize', 'camelize', 'capitalize', or 'underscore'
+    
+    Returns:
+        The formatted string
+    """
+    if not format_type or not isinstance(value, str):
+        return value
+    
+    if format_type == 'dasherize':
+        return inflection.dasherize(value)
+    elif format_type == 'camelize':
+        return inflection.camelize(value, False)
+    elif format_type == 'capitalize':
+        return inflection.camelize(value)
+    elif format_type == 'underscore':
+        return inflection.underscore(value)
+    
     return value
 
 
