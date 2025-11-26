@@ -92,8 +92,6 @@ class DjangoFilterBackend(DjangoFilterBackend):
         filterset_class = self.get_filterset_class(view, queryset)
         kwargs = self.get_filterset_kwargs(request, queryset, view)
         self._validate_filter(kwargs.pop("filter_keys"), filterset_class)
-        if filterset_class is None:
-            return None
         return filterset_class(**kwargs)
 
     def get_filterset_kwargs(self, request, queryset, view):
