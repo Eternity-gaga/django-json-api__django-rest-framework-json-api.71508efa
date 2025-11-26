@@ -17,18 +17,11 @@ class Identity(viewsets.ModelViewSet):
     # demonstrate sideloading data for use at app boot time
     @action(detail=False)
     def posts(self, request):
-        self.resource_name = False
-
-        identities = self.queryset
-        posts = [{"id": 1, "title": "Test Blog Post"}]
-
-        data = {
-            encoding.force_str("identities"): IdentitySerializer(
-                identities, many=True
-            ).data,
-            encoding.force_str("posts"): PostSerializer(posts, many=True).data,
-        }
-        return Response(utils.format_field_names(data, format_type="camelize"))
+        """TODO: Implement this function"""
+        from example.models import Post
+        posts = Post.objects.all()
+        serializer = PostSerializer(posts, many=True, context={'request': request})
+        return Response(utils.format_drf_errors(serializer.data))
 
     @action(detail=True)
     def manual_resource_name(self, request, *args, **kwargs):
