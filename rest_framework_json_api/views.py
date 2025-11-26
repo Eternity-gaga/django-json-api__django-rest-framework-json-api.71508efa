@@ -233,8 +233,7 @@ class RelationshipView(generics.GenericAPIView):
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
     def get_serializer_class(self):
-        if getattr(self, "action", False) is None:
-            return Serializer
+        """Return the serializer class for handling relationships."""
         return self.serializer_class
 
     def __init__(self, **kwargs):
