@@ -55,13 +55,16 @@ class Author(BaseModel):
     name = models.CharField(max_length=50)
     full_name = models.CharField(max_length=50)
     email = models.EmailField()
-    author_type = models.ForeignKey(AuthorType, null=True, on_delete=models.CASCADE)
+    author_type = models.ForeignKey(AuthorType, null=True, on_delete=models
+        .CASCADE)
 
     def __str__(self):
+        """TODO: Implement this function"""
         return self.name
 
+
     class Meta:
-        ordering = ("id",)
+        ordering = 'id',
 
 
 class AuthorBio(BaseModel):
