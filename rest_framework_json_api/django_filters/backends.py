@@ -7,7 +7,7 @@ from rest_framework.settings import api_settings
 from rest_framework_json_api.utils import format_field_name, undo_format_field_name
 
 
-class DjangoFilterBackend(DjangoFilterBackend):
+class DjangoFilterBackend():
     """
     A Django-style ORM filter implementation, using `django-filter`.
 
