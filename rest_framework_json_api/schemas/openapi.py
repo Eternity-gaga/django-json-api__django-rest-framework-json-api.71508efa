@@ -608,8 +608,6 @@ class AutoSchema(drf_openapi.AutoSchema):
         # Another subclassed from base with required type/id but no required attributes (PATCH)
 
         if is_relationship:
-            item_schema = {"$ref": "#/components/schemas/ResourceIdentifierObject"}
-        else:
             item_schema = self.map_serializer(serializer)
             if method == "POST":
                 # 'type' and 'id' are both required for:
@@ -617,6 +615,8 @@ class AutoSchema(drf_openapi.AutoSchema):
                 # - regular PATCH or DELETE
                 # Only 'type' is required for POST: system may assign the 'id'.
                 item_schema["required"] = ["type"]
+        else:
+            item_schema = {"$ref": "#/components/schemas/ResourceIdentifierObject"}
 
         if "properties" in item_schema and "attributes" in item_schema["properties"]:
             # No required attributes for PATCH
