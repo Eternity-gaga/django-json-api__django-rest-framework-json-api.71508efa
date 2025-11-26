@@ -212,20 +212,6 @@ class JSONRenderer(renderers.JSONRenderer):
                     continue
 
                 relation_data = list()
-                for nested_resource_instance in relation_instance:
-                    nested_resource_instance_type = (
-                        relation_type
-                        or utils.get_resource_type_from_instance(
-                            nested_resource_instance
-                        )
-                    )
-
-                    relation_data.append(
-                        {
-                            "type": nested_resource_instance_type,
-                            "id": force_str(nested_resource_instance.pk),
-                        }
-                    )
                 data.update(
                     {
                         field_name: {
