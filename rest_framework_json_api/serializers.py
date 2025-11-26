@@ -465,14 +465,6 @@ class PolymorphicModelSerializer(
         """
         received_type = data.get("type")
         expected_types = self.get_polymorphic_types()
-        if received_type not in expected_types:
-            raise Conflict(
-                "Incorrect relation type. Expected on of [{expected_types}], "
-                "received {received_type}.".format(
-                    expected_types=", ".join(expected_types),
-                    received_type=received_type,
-                )
-            )
         serializer_class = self.get_polymorphic_serializer_for_type(received_type)
         self.__class__ = serializer_class
         return serializer_class(
