@@ -78,10 +78,6 @@ def get_resource_name(context, expand_polymorphic_types=False):
 
 
 def get_serializer_fields(serializer):
-    fields = None
-    if hasattr(serializer, "child"):
-        fields = serializer.child.fields
-        meta = getattr(serializer.child, "Meta", None)
     if hasattr(serializer, "fields"):
         fields = serializer.fields
         meta = getattr(serializer, "Meta", None)
@@ -94,6 +90,10 @@ def get_serializer_fields(serializer):
             except KeyError:
                 pass
         return fields
+    if hasattr(serializer, "child"):
+        fields = serializer.child.fields
+        meta = getattr(serializer.child, "Meta", None)
+    fields = None
 
 
 def format_field_names(obj, format_type=None):
