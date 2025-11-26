@@ -463,21 +463,20 @@ class AutoSchema(drf_openapi.AutoSchema):
         """
         sparse fieldsets https://jsonapi.org/format/#fetching-sparse-fieldsets
         """
-        # TODO: See if able to identify the specific types for fields[type]=... and return this:
-        # name: fields
-        # in: query
-        # description: '[sparse fieldsets](https://jsonapi.org/format/#fetching-sparse-fieldsets)'  # noqa: B950
-        # required: true
-        # style: deepObject
-        # schema:
-        #   type: object
-        #   properties:
-        #     hello:
-        #       type: string  # noqa F821
-        #     world:
-        #       type: string  # noqa F821
-        # explode: true
-        return [{"$ref": "#/components/parameters/fields"}]
+        serializer = self.get_response_serializer(path, method)
+        if serializer is None:
+            return []
+    
+        # Check if there are any fields that could be sparsely selected
+        has_sparse_fields = any(
+            not isinstance(field, (ManyRelatedField, serializers.RelatedField))
+            and field.field_name != "id"
+            for field in serializer.fields.values()
+        )
+    
+        if has_sparse_fields:
+            return [{"$ref": "#/components/parameters/fields"}]
+        return []
 
     def _add_get_collection_response(self, operation, path):
         """
