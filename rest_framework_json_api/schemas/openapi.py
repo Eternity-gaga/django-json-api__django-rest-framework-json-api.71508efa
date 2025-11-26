@@ -807,13 +807,12 @@ class AutoSchema(drf_openapi.AutoSchema):
             ),
             (
                 "404",
-                "[Related resource does not exist]"
+                "[Resource does not exist]"
                 "(https://jsonapi.org/format/#crud-updating-responses-404)",
             ),
             (
                 "409",
-                "[Conflict]([Conflict]"
-                "(https://jsonapi.org/format/#crud-updating-responses-409)",
+                "[Conflict](https://jsonapi.org/format/#crud-updating-responses-409)",
             ),
         ]:
             operation["responses"][code] = self._failure_response(reason)
