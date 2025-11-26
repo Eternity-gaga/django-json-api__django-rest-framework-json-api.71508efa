@@ -396,6 +396,15 @@ class AutoSchema(drf_openapi.AutoSchema):
     #: ignore all the media types and only generate a JSON:API schema.
     content_types = ["application/vnd.api+json"]
 
+    def _add_generic_failure_responses(self, operation):
+        """
+        Add generic failure response(s) to operation
+        """
+        for code, reason in [
+            ("401", "not authorized"),
+        ]:
+            operation["responses"][code] = self._failure_response(reason)
+
     def get_operation(self, path, method):
         """
         JSON:API adds some standard fields to the API response that are not in upstream DRF:
@@ -436,6 +445,20 @@ class AutoSchema(drf_openapi.AutoSchema):
             self._add_delete_item_response(operation, path)
         return operation
 
+    def _add_async_response(self, operation):
+        """
+        Add async response to operation
+        """
+        operation["responses"]["202"] = {
+            "description": "Accepted for [asynchronous processing]"
+            "(https://jsonapi.org/recommendations/#asynchronous-processing)",
+            "content": {
+                "application/vnd.api+json": {
+                    "schema": {"$ref": "#/components/schemas/datum"}
+                }
+            },
+        }
+
     def get_operation_id(self, path, method):
         """
         The upstream DRF version creates non-unique operationIDs, because the same view is
@@ -451,122 +474,35 @@ class AutoSchema(drf_openapi.AutoSchema):
             action = self.method_mapping[method.lower()]
         return action + path
 
-    def _get_include_parameters(self, path, method, serializer):
+    def _add_delete_responses(self, operation):
         """
-        includes parameter: https://jsonapi.org/format/#fetching-includes
+        Add generic DELETE responses to operation
         """
-        if getattr(serializer, "included_serializers", {}):
-            return [{"$ref": "#/components/parameters/include"}]
-        return []
-
-    def _get_fields_parameters(self, path, method):
-        """
-        sparse fieldsets https://jsonapi.org/format/#fetching-sparse-fieldsets
-        """
-        # TODO: See if able to identify the specific types for fields[type]=... and return this:
-        # name: fields
-        # in: query
-        # description: '[sparse fieldsets](https://jsonapi.org/format/#fetching-sparse-fieldsets)'  # noqa: B950
-        # required: true
-        # style: deepObject
-        # schema:
-        #   type: object
-        #   properties:
-        #     hello:
-        #       type: string  # noqa F821
-        #     world:
-        #       type: string  # noqa F821
-        # explode: true
-        return [{"$ref": "#/components/parameters/fields"}]
-
-    def _add_get_collection_response(self, operation, path):
-        """
-        Add GET 200 response for a collection to operation
-        """
+        # the 2xx statuses:
         operation["responses"] = {
-            "200": self._get_toplevel_200_response(
-                operation, path, "GET", collection=True
-            )
-        }
-        self._add_get_4xx_responses(operation)
-
-    def _add_get_item_response(self, operation, path):
-        """
-        add GET 200 response for an item to operation
-        """
-        operation["responses"] = {
-            "200": self._get_toplevel_200_response(
-                operation, path, "GET", collection=False
-            )
-        }
-        self._add_get_4xx_responses(operation)
-
-    def _get_toplevel_200_response(self, operation, path, method, collection=True):
-        """
-        return top-level JSON:API GET 200 response
-
-        :param collection: True for collections; False for individual items.
-
-        Uses a $ref to the components.schemas.<Name> component definition.
-        """
-        if collection:
-            data = {
-                "type": "array",
-                "items": get_reference(
-                    self, self.get_response_serializer(path, method)
-                ),
-            }
-        else:
-            data = get_reference(self, self.get_response_serializer(path, method))
-
-        return {
-            "description": operation["operationId"],
-            "content": {
-                "application/vnd.api+json": {
-                    "schema": {
-                        "type": "object",
-                        "required": ["data"],
-                        "properties": {
-                            "data": data,
-                            "included": {
-                                "type": "array",
-                                "uniqueItems": True,
-                                "items": {"$ref": "#/components/schemas/resource"},
-                            },
-                            "links": {
-                                "description": "Link members related to primary data",
-                                "allOf": [
-                                    {"$ref": "#/components/schemas/links"},
-                                    {"$ref": "#/components/schemas/pagination"},
-                                ],
-                            },
-                            "jsonapi": {"$ref": "#/components/schemas/jsonapi"},
-                        },
+            "200": {
+                "description": "[OK](https://jsonapi.org/format/#crud-deleting-responses-200)",
+                "content": {
+                    "application/vnd.api+json": {
+                        "schema": {"$ref": "#/components/schemas/onlymeta"}
                     }
-                }
-            },
+                },
+            }
         }
-
-    def _add_post_item_response(self, operation, path):
-        """
-        add response for POST of an item to operation
-        """
-        operation["requestBody"] = self.get_request_body(path, "POST")
-        operation["responses"] = {
-            "201": self._get_toplevel_200_response(
-                operation, path, "POST", collection=False
-            )
-        }
-        operation["responses"]["201"]["description"] = (
-            "[Created](https://jsonapi.org/format/#crud-creating-responses-201). "
-            "Assigned `id` and/or any other changes are in this response."
-        )
         self._add_async_response(operation)
         operation["responses"]["204"] = {
-            "description": "[Created](https://jsonapi.org/format/#crud-creating-responses-204) "
-            "with the supplied `id`. No other changes from what was POSTed."
+            "description": "[no content](https://jsonapi.org/format/#crud-deleting-responses-204)",  # noqa: B950
         }
-        self._add_post_4xx_responses(operation)
+        # the 4xx errors:
+        self._add_generic_failure_responses(operation)
+        for code, reason in [
+            (
+                "404",
+                "[Resource does not exist]"
+                "(https://jsonapi.org/format/#crud-deleting-responses-404)",
+            ),
+        ]:
+            operation["responses"][code] = self._failure_response(reason)
 
     def _add_patch_item_response(self, operation, path):
         """
@@ -580,68 +516,27 @@ class AutoSchema(drf_openapi.AutoSchema):
         }
         self._add_patch_4xx_responses(operation)
 
-    def _add_delete_item_response(self, operation, path):
+    def _add_post_4xx_responses(self, operation):
         """
-        add DELETE response for item or relationship(s) to operation
+        Add POST 4xx error responses to operation
         """
-        # Only DELETE of relationships has a requestBody
-        if isinstance(self.view, views.RelationshipView):
-            operation["requestBody"] = self.get_request_body(path, "DELETE")
-        self._add_delete_responses(operation)
-
-    def get_request_body(self, path, method):
-        """
-        A request body is required by JSON:API for POST, PATCH, and DELETE methods.
-        """
-        serializer = self.get_request_serializer(path, method)
-        if not isinstance(serializer, (serializers.BaseSerializer,)):
-            return {}
-        is_relationship = isinstance(self.view, views.RelationshipView)
-
-        # DRF uses a $ref to the component schema definition, but this
-        # doesn't work for JSON:API due to the different required fields based on
-        # the method, so make those changes and inline another copy of the schema.
-
-        # TODO: A future improvement could make this DRYer with multiple component schemas:
-        # A base schema for each viewset that has no required fields
-        # One subclassed from the base that requires some fields (`type` but not `id` for POST)
-        # Another subclassed from base with required type/id but no required attributes (PATCH)
-
-        if is_relationship:
-            item_schema = {"$ref": "#/components/schemas/ResourceIdentifierObject"}
-        else:
-            item_schema = self.map_serializer(serializer)
-            if method == "POST":
-                # 'type' and 'id' are both required for:
-                # - all relationship operations
-                # - regular PATCH or DELETE
-                # Only 'type' is required for POST: system may assign the 'id'.
-                item_schema["required"] = ["type"]
-
-        if "properties" in item_schema and "attributes" in item_schema["properties"]:
-            # No required attributes for PATCH
-            if (
-                method in ["PATCH", "PUT"]
-                and "required" in item_schema["properties"]["attributes"]
-            ):
-                del item_schema["properties"]["attributes"]["required"]
-            # No read_only fields for request.
-            for name, schema in (
-                item_schema["properties"]["attributes"]["properties"].copy().items()
-            ):  # noqa E501
-                if "readOnly" in schema:
-                    del item_schema["properties"]["attributes"]["properties"][name]
-        return {
-            "content": {
-                ct: {
-                    "schema": {
-                        "required": ["data"],
-                        "properties": {"data": item_schema},
-                    }
-                }
-                for ct in self.content_types
-            }
-        }
+        self._add_generic_failure_responses(operation)
+        for code, reason in [
+            (
+                "403",
+                "[Forbidden](https://jsonapi.org/format/#crud-creating-responses-403)",
+            ),
+            (
+                "404",
+                "[Related resource does not exist]"
+                "(https://jsonapi.org/format/#crud-creating-responses-404)",
+            ),
+            (
+                "409",
+                "[Conflict](https://jsonapi.org/format/#crud-creating-responses-409)",
+            ),
+        ]:
+            operation["responses"][code] = self._failure_response(reason)
 
     def map_serializer(self, serializer):
         """
@@ -729,20 +624,6 @@ class AutoSchema(drf_openapi.AutoSchema):
             }
         return result
 
-    def _add_async_response(self, operation):
-        """
-        Add async response to operation
-        """
-        operation["responses"]["202"] = {
-            "description": "Accepted for [asynchronous processing]"
-            "(https://jsonapi.org/recommendations/#asynchronous-processing)",
-            "content": {
-                "application/vnd.api+json": {
-                    "schema": {"$ref": "#/components/schemas/datum"}
-                }
-            },
-        }
-
     def _failure_response(self, reason):
         """
         Return failure response reason as the description
@@ -756,44 +637,66 @@ class AutoSchema(drf_openapi.AutoSchema):
             },
         }
 
-    def _add_generic_failure_responses(self, operation):
+    def _add_delete_item_response(self, operation, path):
         """
-        Add generic failure response(s) to operation
+        add DELETE response for item or relationship(s) to operation
         """
-        for code, reason in [
-            ("401", "not authorized"),
-        ]:
-            operation["responses"][code] = self._failure_response(reason)
+        # Only DELETE of relationships has a requestBody
+        if isinstance(self.view, views.RelationshipView):
+            operation["requestBody"] = self.get_request_body(path, "DELETE")
+        self._add_delete_responses(operation)
 
-    def _add_get_4xx_responses(self, operation):
+    def _get_fields_parameters(self, path, method):
         """
-        Add generic 4xx GET responses to operation
+        sparse fieldsets https://jsonapi.org/format/#fetching-sparse-fieldsets
         """
-        self._add_generic_failure_responses(operation)
-        for code, reason in [("404", "not found")]:
-            operation["responses"][code] = self._failure_response(reason)
+        # TODO: See if able to identify the specific types for fields[type]=... and return this:
+        # name: fields
+        # in: query
+        # description: '[sparse fieldsets](https://jsonapi.org/format/#fetching-sparse-fieldsets)'  # noqa: B950
+        # required: true
+        # style: deepObject
+        # schema:
+        #   type: object
+        #   properties:
+        #     hello:
+        #       type: string  # noqa F821
+        #     world:
+        #       type: string  # noqa F821
+        # explode: true
+        return [{"$ref": "#/components/parameters/fields"}]
 
-    def _add_post_4xx_responses(self, operation):
+    def _add_post_item_response(self, operation, path):
         """
-        Add POST 4xx error responses to operation
+        add response for POST of an item to operation
         """
-        self._add_generic_failure_responses(operation)
-        for code, reason in [
-            (
-                "403",
-                "[Forbidden](https://jsonapi.org/format/#crud-creating-responses-403)",
-            ),
-            (
-                "404",
-                "[Related resource does not exist]"
-                "(https://jsonapi.org/format/#crud-creating-responses-404)",
-            ),
-            (
-                "409",
-                "[Conflict](https://jsonapi.org/format/#crud-creating-responses-409)",
-            ),
-        ]:
-            operation["responses"][code] = self._failure_response(reason)
+        operation["requestBody"] = self.get_request_body(path, "POST")
+        operation["responses"] = {
+            "201": self._get_toplevel_200_response(
+                operation, path, "POST", collection=False
+            )
+        }
+        operation["responses"]["201"]["description"] = (
+            "[Created](https://jsonapi.org/format/#crud-creating-responses-201). "
+            "Assigned `id` and/or any other changes are in this response."
+        )
+        self._add_async_response(operation)
+        operation["responses"]["204"] = {
+            "description": "[Created](https://jsonapi.org/format/#crud-creating-responses-204) "
+            "with the supplied `id`. No other changes from what was POSTed."
+        }
+        self._add_post_4xx_responses(operation)
+
+    def _add_get_item_response(self, operation, path):
+        """
+        add GET 200 response for an item to operation
+        """
+        operation["responses"] = {
+            "200": self._get_toplevel_200_response(
+                operation, path, "GET", collection=False
+            )
+        }
+        self._add_get_4xx_responses(operation)
 
     def _add_patch_4xx_responses(self, operation):
         """
@@ -818,32 +721,129 @@ class AutoSchema(drf_openapi.AutoSchema):
         ]:
             operation["responses"][code] = self._failure_response(reason)
 
-    def _add_delete_responses(self, operation):
+    def get_request_body(self, path, method):
         """
-        Add generic DELETE responses to operation
+        A request body is required by JSON:API for POST, PATCH, and DELETE methods.
         """
-        # the 2xx statuses:
-        operation["responses"] = {
-            "200": {
-                "description": "[OK](https://jsonapi.org/format/#crud-deleting-responses-200)",
-                "content": {
-                    "application/vnd.api+json": {
-                        "schema": {"$ref": "#/components/schemas/onlymeta"}
+        serializer = self.get_request_serializer(path, method)
+        if not isinstance(serializer, (serializers.BaseSerializer,)):
+            return {}
+        is_relationship = isinstance(self.view, views.RelationshipView)
+
+        # DRF uses a $ref to the component schema definition, but this
+        # doesn't work for JSON:API due to the different required fields based on
+        # the method, so make those changes and inline another copy of the schema.
+
+        # TODO: A future improvement could make this DRYer with multiple component schemas:
+        # A base schema for each viewset that has no required fields
+        # One subclassed from the base that requires some fields (`type` but not `id` for POST)
+        # Another subclassed from base with required type/id but no required attributes (PATCH)
+
+        if is_relationship:
+            item_schema = {"$ref": "#/components/schemas/ResourceIdentifierObject"}
+        else:
+            item_schema = self.map_serializer(serializer)
+            if method == "POST":
+                # 'type' and 'id' are both required for:
+                # - all relationship operations
+                # - regular PATCH or DELETE
+                # Only 'type' is required for POST: system may assign the 'id'.
+                item_schema["required"] = ["type"]
+
+        if "properties" in item_schema and "attributes" in item_schema["properties"]:
+            # No required attributes for PATCH
+            if (
+                method in ["PATCH", "PUT"]
+                and "required" in item_schema["properties"]["attributes"]
+            ):
+                del item_schema["properties"]["attributes"]["required"]
+            # No read_only fields for request.
+            for name, schema in (
+                item_schema["properties"]["attributes"]["properties"].copy().items()
+            ):  # noqa E501
+                if "readOnly" in schema:
+                    del item_schema["properties"]["attributes"]["properties"][name]
+        return {
+            "content": {
+                ct: {
+                    "schema": {
+                        "required": ["data"],
+                        "properties": {"data": item_schema},
                     }
-                },
+                }
+                for ct in self.content_types
             }
         }
-        self._add_async_response(operation)
-        operation["responses"]["204"] = {
-            "description": "[no content](https://jsonapi.org/format/#crud-deleting-responses-204)",  # noqa: B950
+
+    def _add_get_collection_response(self, operation, path):
+        """
+        Add GET 200 response for a collection to operation
+        """
+        operation["responses"] = {
+            "200": self._get_toplevel_200_response(
+                operation, path, "GET", collection=True
+            )
         }
-        # the 4xx errors:
+        self._add_get_4xx_responses(operation)
+
+    def _add_get_4xx_responses(self, operation):
+        """
+        Add generic 4xx GET responses to operation
+        """
         self._add_generic_failure_responses(operation)
-        for code, reason in [
-            (
-                "404",
-                "[Resource does not exist]"
-                "(https://jsonapi.org/format/#crud-deleting-responses-404)",
-            ),
-        ]:
+        for code, reason in [("404", "not found")]:
             operation["responses"][code] = self._failure_response(reason)
+
+    def _get_include_parameters(self, path, method, serializer):
+        """
+        includes parameter: https://jsonapi.org/format/#fetching-includes
+        """
+        if getattr(serializer, "included_serializers", {}):
+            return [{"$ref": "#/components/parameters/include"}]
+        return []
+
+    def _get_toplevel_200_response(self, operation, path, method, collection=True):
+        """
+        return top-level JSON:API GET 200 response
+
+        :param collection: True for collections; False for individual items.
+
+        Uses a $ref to the components.schemas.<Name> component definition.
+        """
+        if collection:
+            data = {
+                "type": "array",
+                "items": get_reference(
+                    self, self.get_response_serializer(path, method)
+                ),
+            }
+        else:
+            data = get_reference(self, self.get_response_serializer(path, method))
+
+        return {
+            "description": operation["operationId"],
+            "content": {
+                "application/vnd.api+json": {
+                    "schema": {
+                        "type": "object",
+                        "required": ["data"],
+                        "properties": {
+                            "data": data,
+                            "included": {
+                                "type": "array",
+                                "uniqueItems": True,
+                                "items": {"$ref": "#/components/schemas/resource"},
+                            },
+                            "links": {
+                                "description": "Link members related to primary data",
+                                "allOf": [
+                                    {"$ref": "#/components/schemas/links"},
+                                    {"$ref": "#/components/schemas/pagination"},
+                                ],
+                            },
+                            "jsonapi": {"$ref": "#/components/schemas/jsonapi"},
+                        },
+                    }
+                }
+            },
+        }
