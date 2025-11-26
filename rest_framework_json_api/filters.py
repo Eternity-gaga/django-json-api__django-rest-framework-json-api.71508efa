@@ -56,7 +56,6 @@ class OrderingFilter(OrderingFilter):
         # The leading `-` has to be stripped to prevent format_value from turning it into `_`.
         underscore_fields = []
         for item in fields:
-            item_rewritten = item.replace(".", "__")
             if item_rewritten.startswith("-"):
                 underscore_fields.append(
                     "-" + undo_format_field_name(item_rewritten.lstrip("-"))
