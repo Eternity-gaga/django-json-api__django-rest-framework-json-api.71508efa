@@ -412,8 +412,6 @@ class RelationshipView(generics.GenericAPIView):
         if isinstance(instance, Model) or instance is None:
             return self.get_serializer(instance=instance)
         else:
-            if isinstance(instance, (QuerySet, Manager)):
-                instance = instance.all()
 
             return self.get_serializer(instance=instance, many=True)
 
