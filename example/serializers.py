@@ -370,14 +370,13 @@ class LabResultsSerializer(serializers.ModelSerializer):
 
 
 class ProjectSerializer(serializers.PolymorphicModelSerializer):
-    included_serializers = {
-        "project_type": ProjectTypeSerializer,
-    }
+    included_serializers = {'project_type': ProjectTypeSerializer}
     polymorphic_serializers = [ArtProjectSerializer, ResearchProjectSerializer]
+
 
     class Meta:
         model = Project
-        exclude = ("polymorphic_ctype",)
+        exclude = 'polymorphic_ctype',
 
 
 class CurrentProjectRelatedField(relations.PolymorphicResourceRelatedField):
