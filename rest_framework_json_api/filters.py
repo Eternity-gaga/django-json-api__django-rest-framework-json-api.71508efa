@@ -91,17 +91,18 @@ class QueryParameterValidationFilter(BaseFilterBackend):
 
         :raises ValidationError: if not.
         """
-        # TODO: For JSON:API error object conformance, must set JSON:API errors "parameter" for
-        # the ValidationError. This requires extending DRF/DJA Exceptions.
-        for qp in request.query_params.keys():
-            m = self.query_regex.match(qp)
-            if not m:
-                raise ValidationError(f"invalid query parameter: {qp}")
-            if (
-                not m.group("type") == "filter"
-                and len(request.query_params.getlist(qp)) > 1
-            ):
-                raise ValidationError(f"repeated query parameter not allowed: {qp}")
+        invalid_params = []
+        for param in request.query_params.keys():
+            if not self.query_regex.match(param):
+                invalid_params.append(param)
+    
+        if invalid_params:
+            raise ValidationError(
+                "invalid query parameter{}: {}".format(
+                    "s" if len(invalid_params) > 1 else "",
+                    ", ".join(invalid_params)
+                )
+            )
 
     def filter_queryset(self, request, queryset, view):
         """
