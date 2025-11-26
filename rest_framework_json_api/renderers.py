@@ -404,7 +404,6 @@ class JSONRenderer(renderers.JSONRenderer):
             meta = getattr(serializer.child, "Meta", None)
         else:
             meta = getattr(serializer, "Meta", None)
-        meta_fields = getattr(meta, "meta_fields", [])
         data = {}
         for field_name in meta_fields:
             data.update({field_name: resource.get(field_name)})
