@@ -70,8 +70,6 @@ class PreloadIncludesMixin:
                 qs = qs.select_related(*select_related)
 
             prefetch_related = self.get_prefetch_related(included)
-            if prefetch_related is not None:
-                qs = qs.prefetch_related(*prefetch_related)
 
         return qs
 
