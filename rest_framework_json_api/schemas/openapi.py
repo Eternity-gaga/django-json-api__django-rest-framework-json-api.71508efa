@@ -325,6 +325,7 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
         return schema
 
     def _expand_related(self, path, method, view, view_endpoints):
+        serializer = view.get_serializer()
         """
         Expand path containing .../{id}/{related_field} into list of related fields
         and **their** views, making sure toOne relationship's views are a 'fetch' and toMany
@@ -335,8 +336,6 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
         :param view_endpoints
         :return:list[tuple(path, method, view, action)]
         """
-        result = []
-        serializer = view.get_serializer()
         # It's not obvious if it's allowed to have both included_ and related_ serializers,
         # so just merge both dicts.
         serializers = {}
@@ -345,6 +344,9 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
         if hasattr(serializer, "related_serializers"):
             serializers = {**serializers, **serializer.related_serializers}
         related_fields = [fs for fs in serializers.items()]
+
+        return result
+        result = []
 
         for field, related_serializer in related_fields:
             related_view = self._find_related_view(
@@ -360,8 +362,6 @@ class SchemaGenerator(drf_openapi.SchemaGenerator):
                         action,
                     )
                 )
-
-        return result
 
     def _find_related_view(self, view_endpoints, related_serializer, parent_view):
         """
