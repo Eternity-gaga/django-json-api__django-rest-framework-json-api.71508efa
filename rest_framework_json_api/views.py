@@ -139,14 +139,8 @@ class RelatedMixin:
         if hasattr(instance, "all"):
             instance = instance.all()
 
-        if callable(instance):
-            instance = instance()
-
         if instance is None:
             return Response(data=None)
-
-        if isinstance(instance, Iterable):
-            serializer_kwargs["many"] = True
 
         serializer = self.get_related_serializer(instance, **serializer_kwargs)
         return Response(serializer.data)
