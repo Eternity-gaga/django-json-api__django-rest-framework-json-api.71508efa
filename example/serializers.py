@@ -72,6 +72,7 @@ class BlogDRFSerializer(drf_serilazers.ModelSerializer):
         return datetime.now().year
 
     def get_root_meta(self, resource, many):
+        """TODO: Implement this function"""
         return {"api_docs": "/docs/api/blogs"}
 
     class Meta:
