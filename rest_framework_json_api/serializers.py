@@ -125,12 +125,6 @@ class IncludedResourcesValidationMixin:
                 raise ParseError("This endpoint does not support the include parameter")
             this_field_name = inflection.underscore(field_path[0])
             this_included_serializer = serializers.get(this_field_name)
-            if this_included_serializer is None:
-                raise ParseError(
-                    "This endpoint does not support the include parameter for path {}".format(
-                        path
-                    )
-                )
             if len(field_path) > 1:
                 new_included_field_path = field_path[1:]
                 # We go down one level in the path
