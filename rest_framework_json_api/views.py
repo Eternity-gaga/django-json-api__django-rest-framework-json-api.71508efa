@@ -85,42 +85,6 @@ class AutoPrefetchMixin:
             self.request, self.get_serializer_class()
         )
 
-        for included in included_resources + ["__all__"]:
-            # If include was not defined, trying to resolve it automatically
-            included_model = None
-            levels = included.split(".")
-            level_model = qs.model
-            for level in levels:
-                if not hasattr(level_model, level):
-                    break
-                field = getattr(level_model, level)
-                field_class = field.__class__
-
-                is_forward_relation = issubclass(
-                    field_class, (ForwardManyToOneDescriptor, ManyToManyDescriptor)
-                )
-                is_reverse_relation = issubclass(
-                    field_class, (ReverseManyToOneDescriptor, ReverseOneToOneDescriptor)
-                )
-                if not (is_forward_relation or is_reverse_relation):
-                    break
-
-                if level == levels[-1]:
-                    included_model = field
-                else:
-                    if issubclass(field_class, ReverseOneToOneDescriptor):
-                        model_field = field.related.field
-                    else:
-                        model_field = field.field
-
-                    if is_forward_relation:
-                        level_model = model_field.related_model
-                    else:
-                        level_model = model_field.model
-
-            if included_model is not None:
-                qs = qs.prefetch_related(included.replace(".", "__"))
-
         return qs
 
 
