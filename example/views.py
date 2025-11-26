@@ -237,19 +237,27 @@ class AuthorViewSet(ModelViewSet):
 class CommentViewSet(ModelViewSet):
     queryset = Comment.objects.all()
     serializer_class = CommentSerializer
-    select_for_includes = {"writer": ["author__bio"]}
-    prefetch_for_includes = {
-        "__all__": [],
-        "author": ["author__bio", "author__entries"],
-    }
+    select_for_includes = {'writer': ['author__bio']}
+    prefetch_for_includes = {'__all__': [], 'author': ['author__bio',
+        'author__entries']}
 
     def get_queryset(self, *args, **kwargs):
-        queryset = super().get_queryset()
-
-        entry_pk = self.kwargs.get("entry_pk", None)
-        if entry_pk is not None:
-            queryset = queryset.filter(entry_id=entry_pk)
-
+        """TODO: Implement this function"""
+        queryset = super().get_queryset(*args, **kwargs)
+        
+        # Handle select_related includes
+        includes = self.request.query_params.get('include', '').split(',')
+        for include in includes:
+            if include in self.select_for_includes:
+                queryset = queryset.select_related(*self.select_for_includes[include])
+        
+        # Handle prefetch_related includes
+        for include in includes:
+            if include in self.prefetch_for_includes:
+                queryset = queryset.prefetch_related(*self.prefetch_for_includes[include])
+            elif '__all__' in self.prefetch_for_includes:
+                queryset = queryset.prefetch_related(*self.prefetch_for_includes['__all__'])
+        
         return queryset
 
 
