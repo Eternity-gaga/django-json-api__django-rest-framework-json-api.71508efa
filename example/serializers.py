@@ -48,6 +48,7 @@ class BlogSerializer(serializers.ModelSerializer):
     }
 
     def get_copyright(self, resource):
+        """TODO: Implement this function"""
         return datetime.now().year
 
     def get_root_meta(self, resource, many):
