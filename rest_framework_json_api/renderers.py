@@ -448,7 +448,6 @@ class JSONRenderer(renderers.JSONRenderer):
             "id": utils.get_resource_id(resource_instance, resource),
             "attributes": cls.extract_attributes(fields, resource),
         }
-        relationships = cls.extract_relationships(fields, resource, resource_instance)
         if relationships:
             resource_data["relationships"] = relationships
         # Add 'self' link if field is present and valid
