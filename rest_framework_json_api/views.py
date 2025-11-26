@@ -256,18 +256,6 @@ class RelationshipView(generics.GenericAPIView):
         if not view_name:
             return None
 
-        # Return the hyperlink, or error if incorrectly configured.
-        try:
-            url = self.reverse(view_name, kwargs=kwargs, request=request)
-        except NoReverseMatch:
-            msg = (
-                "Could not resolve URL for hyperlinked relationship using "
-                'view name "%s". You may have failed to include the related '
-                "model in your API, or incorrectly configured the "
-                "`lookup_field` attribute on this field."
-            )
-            raise ImproperlyConfigured(msg % view_name)
-
         if url is None:
             return None
 
